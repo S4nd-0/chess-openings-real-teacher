@@ -11,8 +11,11 @@ App Android per imparare aperture e gambetti, passo passo — in italiano e ingl
 
 ## Build
 
-No Gradle: `android/build.sh` uses the Android SDK build-tools 34 (aapt2, d8, zipalign, apksigner)
-and a JDK 17. Paths are set at the top of the script. Output: `android/build/ChessOpenings.apk`.
+Standard Gradle project in `android/` (JDK 17, Android SDK 34):
+
+    cd android && ./gradlew assembleRelease
+
+`android/build.sh` does the same and signs the APK with a local key for side-loading.
 
 ## License
 

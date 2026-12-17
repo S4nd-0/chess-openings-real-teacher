@@ -1,0 +1,22 @@
+Chess Openings teaches you the most important chess openings and gambits, one move at a time, with a short explanation of the idea behind every move.
+
+<b>Lessons</b>
+<ul>
+<li>Main lines and the most common variations, explained move by move.</li>
+<li>Move any piece, for both sides: the built-in Stockfish engine tells you whether the move is good, what was better, and how it can be punished.</li>
+</ul>
+
+<b>Practice</b>
+<ul>
+<li>Drill each line as White or Black until you know it by heart.</li>
+<li>Take back the opponent's move and try another one: the app shows the right reply, or switches to the matching theory line.</li>
+<li>Keep playing against Stockfish from any position.</li>
+</ul>
+
+<b>Also</b>
+<ul>
+<li>Play against Stockfish with move-by-move feedback.</li>
+<li>Famous historical games that show each opening in action.</li>
+<li>English and Italian.</li>
+<li>Works fully offline: no internet permission, no ads, no tracking.</li>
+</ul>

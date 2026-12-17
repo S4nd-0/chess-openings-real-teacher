@@ -1,0 +1,22 @@
+Chess Openings ti insegna le aperture e i gambetti più importanti, una mossa alla volta, con una breve spiegazione dell'idea dietro ogni mossa.
+
+<b>Lezioni</b>
+<ul>
+<li>Linee principali e varianti più comuni, spiegate mossa per mossa.</li>
+<li>Muovi qualsiasi pezzo, di entrambi i colori: il motore Stockfish integrato ti dice se la mossa è buona, cosa era meglio e come si punisce.</li>
+</ul>
+
+<b>Allenamento</b>
+<ul>
+<li>Ripeti ogni linea col Bianco o col Nero finché non la sai a memoria.</li>
+<li>Annulla la mossa dell'avversario e provane un'altra: l'app ti mostra la risposta giusta, o passa alla linea di teoria corrispondente.</li>
+<li>Continua a giocare contro Stockfish da qualsiasi posizione.</li>
+</ul>
+
+<b>E inoltre</b>
+<ul>
+<li>Partite contro Stockfish con il giudizio su ogni mossa.</li>
+<li>Partite storiche famose che mostrano ogni apertura in azione.</li>
+<li>Italiano e inglese.</li>
+<li>Funziona completamente offline: nessun permesso internet, niente pubblicità, nessun tracciamento.</li>
+</ul>
