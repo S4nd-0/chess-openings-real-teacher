@@ -182,7 +182,7 @@ function Lesson(id) {
   const trainB = el('button', { class: 'pri', text: T('Allenati col Nero', 'Practise as Black'), on: { click: () => go(Drill, id, 'b') } });
   const game = L.game && GAMES.find(g => g.id === L.game);
   $('#main').append(board.node, el('div', { class: 'nav' }, first, prev, next, flipB), retB, chips, coach.box, el('div', { class: 'row eq', style: 'margin-top:12px' }, trainW, trainB),
-    game ? el('button', { class: 'card lsn', style: 'margin-top:12px', on: { click: () => go(Historic, game.id) } }, el('b', { text: T('Partita storica: ', 'Historic game: ') + game.t }), el('small', { text: `${game.p} · ${game.y}` })) : null);
+    game ? el('button', { class: 'card lsn', style: 'margin-top:12px', on: { click: () => go(Historic, game.id) } }, el('b', { text: T('Partita storica: ', 'Historic game: ') + game.t }), el('small', { text: `${game.p} · ${game.y}` })) : '');
   function leave() { ex = null; tok++; tp.clear(); }
   function back1() {
     if (ex) { tok++; ex.game.undo(); tp.clear(); if (!ex.game.history().length) ex = null; else coach.set(T('Mossa annullata', 'Move taken back'), T('Muovi un pezzo di nuovo, oppure ▶ per la mossa del motore.', 'Move a piece again, or ▶ for the engine move.'), '', T('Esplorazione fuori dalla linea', 'Exploring outside the line')); draw(); return; }
