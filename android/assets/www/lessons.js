@@ -2,7 +2,7 @@
 // main: [[SAN, commento], ...] dalla posizione iniziale.
 // vars: {n: titolo, at: semimosse della linea principale giocate prima di deviare, moves: [[SAN, commento], ...]}
 window.LESSONS = [
-{id:'italiana', n:'Italiana (Giuoco Piano)', cat:'1.e4 e5', g:0, game:'opera',
+{id:'italiana', n:'Italiana (Giuoco Piano)', cat:'1.e4 e5', g:0, game:'steinitz',
  intro:"L'apertura più antica che si gioca ancora oggi. Il Bianco sviluppa in fretta, punta l'alfiere su f7 e prova a costruire un grande centro con c3 e d4.",
  main:[
   ['e4',"Il pedone occupa il centro e libera la strada ad alfiere e donna."],
@@ -178,7 +178,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'spagnola', n:'Spagnola (Ruy Lopez)', cat:'1.e4 e5', g:0,
+{id:'spagnola', n:'Spagnola (Ruy Lopez)', cat:'1.e4 e5', g:0, game:'marshall',
  intro:"L'apertura più studiata della storia. L'alfiere in b5 attacca il difensore di e5: pressione lenta e duratura. Per il tuo livello conta capire i piani, non memorizzare 20 mosse.",
  main:[
   ['e4',"Il pedone al centro."],['e5',"Risposta simmetrica."],
@@ -355,7 +355,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'francese', n:'Francese', cat:'1.e4, altre', g:0,
+{id:'francese', n:'Francese', cat:'1.e4, altre', g:0, game:'oro',
  intro:"Il Nero accetta meno spazio ma costruisce una struttura solida, poi attacca la catena di pedoni bianca con ...c5 e ...f6. Il problema eterno: l'alfiere c8 chiuso dietro e6.",
  main:[
   ['e4',"Il pedone al centro."],
@@ -589,7 +589,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'gdonna', n:'Gambetto di Donna (rifiutato, accettato, Slava)', cat:'1.d4', g:1, game:null,
+{id:'gdonna', n:'Gambetto di Donna (rifiutato, accettato, Slava)', cat:'1.d4', g:1, game:'reykjavik',
  intro:"Contro 1...d5 il Bianco offre il pedone c4 per allontanare d5 dal centro. Non è un vero sacrificio: se il Nero prende, il Bianco di solito lo recupera.",
  main:[
   ['d4',"Il pedone al centro, protetto dalla donna."],
@@ -841,7 +841,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'pirc', n:'Difesa Pirc', cat:'1.e4, altre', g:0, game:null,
+{id:'pirc', n:'Difesa Pirc', cat:'1.e4, altre', g:0, game:'kasparov',
  intro:"Il Nero lascia il centro al Bianco e lo attacca dopo con l'alfiere g7, ...c5, ...e5 o ...b5. Apertura elastica, ma bisogna sapere quando colpire.",
  main:[
   ['e4',"Il pedone al centro."],
@@ -949,7 +949,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'olandese', n:'Olandese', cat:'1.d4', g:0, game:null,
+{id:'olandese', n:'Olandese', cat:'1.d4', g:0, game:'lasker',
  intro:"...f5 controlla e4 e prepara l'attacco sul lato di re. Apertura combattiva, ma il pedone f5 indebolisce un po' il re nero.",
  main:[
   ['d4',"Il pedone al centro."],
@@ -1091,5 +1091,29 @@ window.GAMES = [
  {id:'secolo', t:'La Partita del Secolo', p:'Donald Byrne – Bobby Fischer', y:'New York 1956',
   m:"1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O 5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7 9.Rd1 Nb6 10.Qc5 Bg4 11.Bg5 Na4 12.Qa3 Nxc3 13.bxc3 Nxe4 14.Bxe7 Qb6 15.Bc4 Nxc3 16.Bc5 Rfe8+ 17.Kf1 Be6 18.Bxb6 Bxc4+ 19.Kg1 Ne2+ 20.Kf1 Nxd4+ 21.Kg1 Ne2+ 22.Kf1 Nc3+ 23.Kg1 axb6 24.Qb4 Ra4 25.Qxb6 Nxd1 26.h3 Rxa2 27.Kh2 Nxf2 28.Re1 Rxe1 29.Qd8+ Bf8 30.Nxe1 Bd5 31.Nf3 Ne4 32.Qb8 b5 33.h4 h5 34.Ne5 Kg7 35.Kg1 Bc5+ 36.Kf1 Ng3+ 37.Ke1 Bb4+ 38.Kd1 Bb3+ 39.Kc1 Ne2+ 40.Kb1 Nc3+ 41.Kc1 Rc2#",
   note:"Fischer, 13 anni, sacrifica la donna e coordina i pezzi minori fino al matto.",
-  notes:{22:"Il cavallo va in a4: comincia la combinazione.",26:"Il cavallo prende e4 sfruttando l'inchiodatura.",34:"Be6!!: Fischer lascia la donna.",38:"Il mulino: scacchi di cavallo e alfiere che raccolgono materiale.",82:"Matto con torre, alfieri e cavallo."}}
+  notes:{22:"Il cavallo va in a4: comincia la combinazione.",26:"Il cavallo prende e4 sfruttando l'inchiodatura.",34:"Be6!!: Fischer lascia la donna.",38:"Il mulino: scacchi di cavallo e alfiere che raccolgono materiale.",82:"Matto con torre, alfieri e cavallo."}},
+ {id:'steinitz', t:"Il capolavoro di Hastings", p:"Steinitz – von Bardeleben", y:"Hastings 1895",
+  m:"1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d4 exd4 6.cxd4 Bb4+ 7.Nc3 d5 8.exd5 Nxd5 9.O-O Be6 10.Bg5 Be7 11.Bxd5 Bxd5 12.Nxd5 Qxd5 13.Bxe7 Nxe7 14.Re1 f6 15.Qe2 Qd7 16.Rac1 c6 17.d5 cxd5 18.Nd4 Kf7 19.Ne6 Rhc8 20.Qg4 g6 21.Ng5+ Ke8 22.Rxe7+ Kf8 23.Rf7+ Kg8 24.Rg7+ Kh8 25.Rxh7+",
+  note:"Giuoco Piano con c3 e d4: il re nero resta al centro e Steinitz lo attacca con una torre che nessuno può prendere.",
+  notes:{9:"Il piano classico: c3 e d4 per un grande centro.",27:"Torre sulla colonna e: il cavallo e7 è inchiodato davanti al re.",33:"Sacrificio di pedone: libera la casa d4 per il cavallo.",37:"Il cavallo entra in e6, nel cuore della posizione nera.",43:"La mossa famosa: la torre non si può prendere. Se la donna prende, Rxc8+ vince un pezzo; se il re prende, Re1+ e l'attacco vince.",45:"La torre dà scacco davanti al re senza farsi prendere. Non può fermarsi: il Nero minaccia Rxc1.",49:"Von Bardeleben lasciò la sala senza abbandonare e perse per tempo. Steinitz mostrò poi il matto: 25...Kg8 26.Rg7+ Kh8 27.Qh4+ Kxg7 28.Qh7+ Kf8 29.Qh8+ Ke7 30.Qg7+ Ke8 31.Qg8+ Ke7 32.Qf7+ Kd8 33.Qf8+ Qe8 34.Nf7+ Kd7 35.Qd6#."}},
+ {id:'lasker', t:"La caccia al re", p:"Edward Lasker – George Thomas", y:"Londra 1912",
+  m:"1.d4 e6 2.Nf3 f5 3.Nc3 Nf6 4.Bg5 Be7 5.Bxf6 Bxf6 6.e4 fxe4 7.Nxe4 b6 8.Ne5 O-O 9.Bd3 Bb7 10.Qh5 Qe7 11.Qxh7+ Kxh7 12.Nxf6+ Kh6 13.Neg4+ Kg5 14.h4+ Kf4 15.g3+ Kf3 16.Be2+ Kg2 17.Rh2+ Kg1 18.Kd2#",
+  note:"Olandese: il Bianco sacrifica la donna e porta il re nero da g8 fino a g1, dove riceve matto.",
+  notes:{20:"Errore: con 10...Bxe5 il Nero era a posto e vinceva anche un pedone.",21:"Sacrificio di donna: il re è costretto a uscire.",23:"Scacco doppio di cavallo e alfiere: il re deve avanzare.",25:"Ogni scacco spinge il re più avanti, verso il campo bianco.",33:"Il re nero è arrivato in prima traversa.",35:"Matto con una mossa di re! Anche l'arrocco lungo dava matto."}},
+ {id:'oro', t:"La pioggia d'oro", p:"Levitsky – Marshall", y:"Breslavia 1912",
+  m:"1.d4 e6 2.e4 d5 3.Nc3 c5 4.Nf3 Nc6 5.exd5 exd5 6.Be2 Nf6 7.O-O Be7 8.Bg5 O-O 9.dxc5 Be6 10.Nd4 Bxc5 11.Nxe6 fxe6 12.Bg4 Qd6 13.Bh3 Rae8 14.Qd2 Bb4 15.Bxf6 Rxf6 16.Rad1 Qc5 17.Qe2 Bxc3 18.bxc3 Qxc3 19.Rxd5 Nd4 20.Qh5 Ref8 21.Re5 Rh6 22.Qg5 Rxh3 23.Rc5 Qg3",
+  note:"Francese: Marshall chiude con una delle mosse più famose della storia, la donna in presa tre volte. Secondo Marshall, il pubblico lanciò monete d'oro sulla scacchiera.",
+  notes:{6:"Contrattacco immediato al centro.",22:"Il Nero riprende verso il centro e apre la colonna f per le torri.",37:"Il Bianco prende un pedone, ma i pezzi neri sono più attivi.",39:"Errore: la donna si allontana dalla difesa del re.",44:"La torre prende l'alfiere: se gxh3, Nf3+ attacca re e donna insieme.",46:"La donna si mette dove tre pezzi possono prenderla, ma ogni cattura perde: hxg3 Ne2#, fxg3 Ne2+ e Rxf1#, Qxg3 Ne2+ e il Nero resta con un pezzo in più. Levitsky abbandona."}},
+ {id:'kasparov', t:"L'Immortale di Kasparov", p:"Kasparov – Topalov", y:"Wijk aan Zee 1999",
+  m:"1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Be3 Bg7 5.Qd2 c6 6.f3 b5 7.Nge2 Nbd7 8.Bh6 Bxh6 9.Qxh6 Bb7 10.a3 e5 11.O-O-O Qe7 12.Kb1 a6 13.Nc1 O-O-O 14.Nb3 exd4 15.Rxd4 c5 16.Rd1 Nb6 17.g3 Kb8 18.Na5 Ba8 19.Bh3 d5 20.Qf4+ Ka7 21.Rhe1 d4 22.Nd5 Nbxd5 23.exd5 Qd6 24.Rxd4 cxd4 25.Re7+ Kb6 26.Qxd4+ Kxa5 27.b4+ Ka4 28.Qc3 Qxd5 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1 36.Bf1 Rd2 37.Rd7 Rxd7 38.Bxc4 bxc4 39.Qxh8 Rd3 40.Qa8 c3 41.Qa4+ Ke1 42.f4 f5 43.Kc1 Rd2 44.Qa7",
+  note:"Pirc: Kasparov sacrifica una torre e insegue il re nero da una parte all'altra della scacchiera.",
+  notes:{15:"Il Bianco cambia l'alfiere g7, il miglior difensore del Nero.",26:"Il Nero arrocca lungo: il re va sul lato dove si giocherà la partita.",47:"Sacrificio di torre: apre la strada verso il re nero.",49:"La seconda torre dà scacco sulla settima traversa: il re deve uscire.",51:"La donna riprende il pedone con scacco: comincia la caccia.",65:"Il re nero è ormai nel campo bianco, inseguito a ogni mossa.",71:"Mossa silenziosa: l'alfiere attacca la donna in c4.",73:"La torre si offre per deviare la torre nera.",77:"Il Bianco ha la donna contro la torre: la partita è decisa.",87:"Topalov abbandona."}},
+ {id:'reykjavik', t:"Fischer e il Gambetto di Donna", p:"Fischer – Spassky", y:"Reykjavík 1972, partita 6",
+  m:"1.c4 e6 2.Nf3 d5 3.d4 Nf6 4.Nc3 Be7 5.Bg5 O-O 6.e3 h6 7.Bh4 b6 8.cxd5 Nxd5 9.Bxe7 Qxe7 10.Nxd5 exd5 11.Rc1 Be6 12.Qa4 c5 13.Qa3 Rc8 14.Bb5 a6 15.dxc5 bxc5 16.O-O Ra7 17.Be2 Nd7 18.Nd4 Qf8 19.Nxe6 fxe6 20.e4 d4 21.f4 Qe7 22.e5 Rb8 23.Bc4 Kh8 24.Qh3 Nf8 25.b3 a5 26.f5 exf5 27.Rxf5 Nh7 28.Rcf1 Qd8 29.Qg3 Re7 30.h4 Rbb7 31.e6 Rbc7 32.Qe5 Qe8 33.a4 Qd8 34.R1f2 Qe8 35.R2f3 Qd8 36.Bd3 Qe8 37.Qe4 Nf6 38.Rxf6 gxf6 39.Rxf6 Kg8 40.Bc4 Kh8 41.Qf4",
+  note:"Fischer giocava quasi sempre 1.e4: qui sceglie il Gambetto di Donna e lo gioca alla perfezione. Alla fine Spassky applaude insieme al pubblico.",
+  notes:{5:"Si passa al Gambetto di Donna rifiutato.",14:"La variante Tartakower, la preferita di Spassky.",28:"Imprecisione: si giocava 14...Qb7.",39:"La mossa chiave: colpisce il centro nero e apre il gioco ai pezzi bianchi.",51:"Si apre la colonna f per le torri bianche.",61:"Il pedone avanzato blocca i pezzi neri.",75:"Sacrificio di qualità che apre il re nero.",81:"Spassky abbandona."}},
+ {id:'marshall', t:"L'Attacco Marshall", p:"Capablanca – Marshall", y:"New York 1918",
+  m:"1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.c3 d5 9.exd5 Nxd5 10.Nxe5 Nxe5 11.Rxe5 Nf6 12.Re1 Bd6 13.h3 Ng4 14.Qf3 Qh4 15.d4 Nxf2 16.Re2 Bg4 17.hxg4 Bh2+ 18.Kf1 Bg3 19.Rxf2 Qh1+ 20.Ke2 Bxf2 21.Bd2 Bh4 22.Qh3 Rae8+ 23.Kd3 Qf1+ 24.Kc2 Bf2 25.Qf3 Qg1 26.Bd5 c5 27.dxc5 Bxc5 28.b4 Bd6 29.a4 a5 30.axb5 axb4 31.Ra6 bxc3 32.Nxc3 Bb4 33.b6 Bxc3 34.Bxc3 h6 35.b7 Re3 36.Bxf7+",
+  note:"Marshall aveva preparato in segreto un gambetto nella Spagnola. Capablanca accetta la sfida, si difende con precisione e vince.",
+  notes:{16:"Il gambetto: il Nero dà un pedone per attaccare.",19:"Capablanca prende il pedone e accetta la sfida.",22:"Oggi si gioca 11...c6, più forte.",26:"Comincia l'attacco contro il re bianco.",30:"Sacrificio di cavallo troppo ottimista.",41:"Capablanca completa lo sviluppo: il re bianco andrà al sicuro sul lato di donna.",47:"L'attacco nero è finito: il re bianco è al sicuro e il Bianco ha due pezzi minori in cambio di una torre.",71:"Marshall abbandona."}}
 ];
