@@ -284,6 +284,76 @@ function punishTxt(fenA, af, moverColor) {
   if (af.score >= 9000) return T(`La punizione: il ${WB(other)} dà matto con ${seq}.`, `The punishment: ${WB(other)} mates with ${seq}.`);
   return T('La punizione: ', 'The punishment: ') + seq + (rm && rm.captured ? T(` (${rm.san} prende ${PN[rm.captured]} in ${rm.to})`, ` (${rm.san} takes ${PN[rm.captured]} on ${rm.to})`) : '') + '.';
 }
+/* ---------- perché è la mossa migliore (regole sulla posizione + seguito del motore) ---------- */
+const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const MY = EN() ? { p: 'your pawn', n: 'your knight', b: 'your bishop', r: 'your rook', q: 'your queen', k: 'your king' } : { p: 'il tuo pedone', n: 'il tuo cavallo', b: 'il tuo alfiere', r: 'la tua torre', q: 'la tua donna', k: 'il tuo re' };
+const mkGame = fen => { const g = new Chess(); return g.load(fen) ? g : null; };
+const matDiff = (g, c) => { let s = 0; for (const f of 'abcdefgh') for (let r = 1; r <= 8; r++) { const p = g.get(f + r); if (p) s += (p.color === c ? 1 : -1) * VAL[p.type]; } return s; };
+// catture vantaggiose che "by" potrebbe fare se toccasse a lui
+function threats(fen, by) {
+  let g = mkGame(fen); if (!g) return [];
+  if (g.turn() !== by) { const f = fen.split(' '); f[1] = by; f[3] = '-'; g = mkGame(f.join(' ')); if (!g) return []; }
+  const out = [];
+  for (const m of g.moves({ verbose: true })) {
+    if (!m.captured || m.captured === 'k') continue;
+    g.move(m); const rec = g.moves({ verbose: true }).some(x => x.to === m.to); g.undo();
+    const gain = VAL[m.captured] - (rec ? VAL[m.piece] : 0);
+    if (gain >= 1) out.push({ from: m.from, to: m.to, piece: m.piece, captured: m.captured, gain });
+  }
+  return out;
+}
+function whyTxt(fen, uci, a) {
+  const g = mkGame(fen); if (!g) return '';
+  const side = g.turn(), opp = side === 'w' ? 'b' : 'w', inCheck = g.in_check();
+  const bm = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' }); if (!bm) return '';
+  const fenA = g.fen(), r = [];
+  if (g.in_checkmate()) return T('È scacco matto.', 'It is checkmate.');
+  if (a && a.score >= 9000) { const n = Math.round((10000 - a.score) / 10); r.push(T(`Porta allo scacco matto in ${n} mosse.`, `It leads to checkmate in ${n} moves.`)); }
+  if (inCheck) r.push(T('Para lo scacco nel modo migliore.', 'It is the best way out of check.'));
+  if (bm.flags.includes('k') || bm.flags.includes('q')) r.push(T("Mette il re al sicuro con l'arrocco e porta la torre verso il centro.", 'It gets the king safe by castling and brings the rook towards the centre.'));
+  if (bm.flags.includes('p')) r.push(T('Promuove il pedone.', 'It promotes the pawn.'));
+  // pezzi miei attaccati prima e salvati dopo
+  if (!inCheck) {
+    const before = threats(fen, opp).sort((x, y) => VAL[y.captured] - VAL[x.captured]);
+    const after = threats(fenA, opp);
+    const saved = before.find(t => t.to === bm.from ? !after.some(u => u.to === bm.to) : !after.some(u => u.to === t.to));
+    if (saved) r.push(saved.to === bm.from ? T(`Sposta ${MY[saved.captured]} da ${saved.to}, che era attaccato.`, `It moves ${MY[saved.captured]} away from ${saved.to}, where it was under attack.`) : T(`Difende ${MY[saved.captured]} in ${saved.to}, che era attaccato.`, `It defends ${MY[saved.captured]} on ${saved.to}, which was under attack.`));
+  }
+  // nuove minacce create
+  {
+    const old = threats(fen, side).map(t => t.to);
+    const nw = threats(fenA, side).filter(t => !old.includes(t.to)).sort((x, y) => VAL[y.captured] - VAL[x.captured]);
+    const fork = nw.filter(t => t.from === bm.to);
+    if (g.in_check() && fork.length && !(a && a.score >= 9000)) r.push(T(`Scacco doppio: dà scacco e attacca anche ${PN[fork[0].captured]} in ${fork[0].to}.`, `Double attack: it gives check and also attacks ${PN[fork[0].captured]} on ${fork[0].to}.`));
+    else if (g.in_check()) { if (!(a && a.score >= 9000)) r.push(T("Dà scacco e toglie l'iniziativa all'avversario.", 'It gives check and takes the initiative away from the opponent.')); }
+    else if (fork.length >= 2) r.push(T(`Attacco doppio: minaccia ${PN[fork[0].captured]} in ${fork[0].to} e ${PN[fork[1].captured]} in ${fork[1].to}.`, `Double attack: it threatens ${PN[fork[0].captured]} on ${fork[0].to} and ${PN[fork[1].captured]} on ${fork[1].to}.`));
+    else if (nw.length) r.push(T(`Minaccia di prendere ${PN[nw[0].captured]} in ${nw[0].to}.`, `It threatens to take ${PN[nw[0].captured]} on ${nw[0].to}.`));
+  }
+  // materiale alla fine del seguito
+  const pv = (a && a.pv && a.pv[0] === uci) ? a.pv : [uci];
+  const h = mkGame(fen), d0 = matDiff(h, side); let k = 0;
+  for (const u of pv.slice(0, 6)) { if (!h.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' })) break; k++; }
+  // si conta il seguito fino a una risposta dell'avversario, salvo che l'ultima mossa sia una presa che non si può riprendere
+  if (k > 1 && k % 2 === 1) {
+    const last = h.history({ verbose: true })[k - 1];
+    const safe = last.captured && !h.moves({ verbose: true }).some(x => x.to === last.to);
+    if (!safe) { h.undo(); k--; }
+  }
+  const net = matDiff(h, side) - d0;
+  if (bm.captured && net <= 0 && net > -1) r.push(T(`Prende ${PN[bm.captured]}: dopo il seguito il materiale resta pari, è un cambio.`, `It takes ${PN[bm.captured]}: after the follow-up material stays level, it is a trade.`));
+  else if (net >= 1) r.push(T(`Alla fine del seguito vinci materiale: +${net} (pedone = 1).`, `At the end of the line you win material: +${net} (pawn = 1).`));
+  else if (net <= -1 && k >= 4) r.push(T(`Sacrifica ${-net === 1 ? 'un pedone' : -net + ' punti di materiale'} per l'iniziativa: il motore la preferisce lo stesso.`, `It gives up ${-net === 1 ? 'a pawn' : -net + ' points of material'} for the initiative: the engine still prefers it.`));
+  // principi d'apertura
+  const mv = +fen.split(' ')[5];
+  if (mv <= 12 && r.length < 2) {
+    const home = side === 'w' ? '1' : '8';
+    if ('nb'.includes(bm.piece) && bm.from[1] === home) r.push(T('Sviluppa un pezzo: in apertura conta portare fuori cavalli e alfieri.', 'It develops a piece: in the opening, getting knights and bishops out matters.'));
+    if (bm.piece === 'p' && ['d4', 'e4', 'd5', 'e5', 'c4', 'c5', 'f4', 'f5'].includes(bm.to)) r.push(T('Prende spazio al centro.', 'It gains space in the centre.'));
+  }
+  if (!r.length) r.push(T('Non c’è una tattica immediata: secondo il motore è il miglior modo di migliorare la posizione.', 'There is no immediate tactic: according to the engine it is the best way to improve the position.'));
+  if (pv[1]) { const rep = new Chess(fenA).move({ from: pv[1].slice(0, 2), to: pv[1].slice(2, 4), promotion: pv[1][4] || 'q' }); if (rep) r.push(T(`Risposta attesa: ${rep.san}.`, `Expected reply: ${rep.san}.`)); }
+  return r.join(' ');
+}
 function evTxt(w) { return Math.abs(w) >= 9000 ? (w > 0 ? T('il Bianco dà matto', 'White mates') : T('il Nero dà matto', 'Black mates')) : (w > 0 ? '+' : '') + (w / 100).toFixed(1); }
 
 function Drill(id, side) {
@@ -427,7 +497,7 @@ function Drill(id, side) {
     if (!a) { busy = true; draw(); coach.set(T('Il motore cerca la mossa…', 'The engine is looking for a move…'), ''); const my = tok, x = await (fbP || SF.run(fen, 2000)); if (my !== tok) return; busy = false; a = x && { ...x, fen }; if (a && game.fen() !== fen) return; }
     if (!a) { draw(); return coach.set(T('Motore non disponibile', 'Engine not available'), ''); }
     fb = a; const bm = uciMove(fen, a.best || a.pv[0]); hint = [bm.from, bm.to]; draw();
-    coach.set(T('La risposta giusta: ', 'The right answer: ') + bm.san, T('Secondo il motore. Seguito: ', 'According to the engine. Continuation: ') + pvSan(fen, a.pv, 5).join(' ') + '.', 'best', T("Giocala tu (evidenziata), oppure un'altra mossa per vedere il giudizio.", 'Play it yourself (highlighted), or another move to see the verdict.'));
+    coach.set(T('La risposta giusta: ', 'The right answer: ') + bm.san, T('Perché: ', 'Why: ') + whyTxt(fen, a.best || a.pv[0], a) + T(' Seguito: ', ' Continuation: ') + pvSan(fen, a.pv, 5).join(' ') + '.', 'best', T("Giocala tu (evidenziata), oppure un'altra mossa per vedere il giudizio.", 'Play it yourself (highlighted), or another move to see the verdict.'));
   }
   function finish() {
     done = true;
@@ -548,7 +618,7 @@ function Play(opts) {
     const fen = game.fen(); let a = A && A.fen === fen ? A : await (AP || Promise.resolve(null)); if (!a || a.fen !== fen) a = await analyze();
     if (!a) return coach.set(T('Suggerimento', 'Hint'), T('Motore non disponibile.', 'Engine not available.'));
     const m = uciMove(fen, a.best); hint = [m.from, m.to]; draw();
-    coach.set(T('Suggerimento: ', 'Hint: ') + m.san, T('La mossa migliore secondo il motore (evidenziata). Seguito: ', "The engine's best move (highlighted). Continuation: ") + pvSan(fen, a.pv, 4).join(' ') + '.', 'best');
+    coach.set(T('Suggerimento: ', 'Hint: ') + m.san, T('Perché: ', 'Why: ') + whyTxt(fen, a.best, a), 'best', T('Seguito del motore: ', 'Engine line: ') + pvSan(fen, a.pv, 4).join(' ') + '.');
   }
   function doUndo() {
     if (busy) return; const h = game.history(); if (!h.length) return;

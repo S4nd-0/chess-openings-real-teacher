@@ -1,0 +1,1 @@
+Il Suggerimento (e "Mostra la mossa giusta" in allenamento) ora spiega perché la mossa è la migliore: matto, materiale, pezzi attaccati o difesi, forchette, sviluppo.

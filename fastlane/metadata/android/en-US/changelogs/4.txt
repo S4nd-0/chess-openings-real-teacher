@@ -1,0 +1,1 @@
+The Hint (and "Show the right move" in drills) now explains why the move is best: mate, material, attacked or defended pieces, forks, development.
