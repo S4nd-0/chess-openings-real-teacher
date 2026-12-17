@@ -28,3 +28,10 @@ Third-party components:
 | Stockfish 10 (`stockfish.js`), compiled to JS by Niklas Fiekas — https://github.com/niklasf/stockfish.js | T. Romstad, M. Costalba, J. Kiiski, G. Linscott and contributors | GPL-3.0 |
 | chess.js 0.10.3 (`chess.min.js`) — https://github.com/jhlywa/chess.js | Jeff Hlywa | BSD-2-Clause |
 | "cburnett" piece set (`pieces.css`), via chessground — https://github.com/lichess-org/chessground | Colin M.L. Burnett | CC BY-SA 3.0 |
+| "merida" piece set (`pieces.css`), via lichess — https://github.com/lichess-org/lila | Armando Hernandez Marroquin | GPL-2.0-or-later |
+| "chessnut" piece set (`pieces.css`) — https://github.com/LexLuengas/chessnut-pieces | Alexis Luengas | Apache-2.0 |
+| "fantasy", "celtic", "spatial" piece sets (`pieces.css`) — https://github.com/maurimo/chess-art | Maurizio Monge | MIT |
+| "mpchess" piece set (`pieces.css`), via lichess | Maxime Chupin | GPL-3.0-or-later |
+| "rhosgfx" pixel piece set (`pieces.css`), via lichess | RhosGFX | CC0-1.0 |
+
+Full license texts for the piece sets: `android/assets/www/pieces-LICENSE.txt`.

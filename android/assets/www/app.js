@@ -31,6 +31,10 @@ const linesFor = (L, side) => L.lines.map((ln, i) => ({ ...ln, i })).filter(ln =
 let DB;
 try { DB = JSON.parse(localStorage.getItem('aperture.v1')) || {}; } catch (e) { DB = {}; }
 DB.prog = DB.prog || {}; DB.set = DB.set || { level: '1200', color: 'w' };
+const BOARDS = [['verde', 'Verde', 'Green'], ['legno', 'Legno', 'Wood'], ['blu', 'Blu', 'Blue'], ['viola', 'Viola', 'Purple'], ['corallo', 'Corallo', 'Coral'], ['menta', 'Menta', 'Mint'], ['oceano', 'Oceano', 'Ocean'], ['notte', 'Notte', 'Night']];
+const PIECESETS = [['cburnett', 'Classico', 'Classic'], ['merida', 'Merida', 'Merida'], ['chessnut', 'Chessnut', 'Chessnut'], ['fantasy', 'Fantasy', 'Fantasy'], ['celtic', 'Celtic', 'Celtic'], ['spatial', 'Spatial', 'Spatial'], ['mpchess', 'MPChess', 'MPChess'], ['rhosgfx', 'Pixel', 'Pixel']];
+const applyTheme = () => { document.body.className = `ps-${DB.set.pieces || 'cburnett'} bt-${DB.set.board || 'verde'}`; };
+applyTheme();
 const persist = () => { try { localStorage.setItem('aperture.v1', JSON.stringify(DB)); } catch (e) {} };
 const stat = (id, side, i) => (((DB.prog[id] = DB.prog[id] || {})[side] = DB.prog[id][side] || {})[i] = DB.prog[id][side][i] || { s: 0, e: 0, n: 0 });
 const mastery = (L, side) => { const ls = linesFor(L, side); if (!ls.length) return null; return ls.filter(ln => ((DB.prog[L.id] || {})[side] || {})[ln.i]?.s >= 2).length / ls.length; };
@@ -141,12 +145,13 @@ function Home() {
     const cats = [...new Set(ALL.filter(l => !l.basic).map(l => l.cat))];
     const ordered = [...cats.flatMap(c => ALL.filter(l => !l.basic && l.cat === c)), ...ALL.filter(l => l.basic)];
     for (const L of ordered) {
-      if (L.cat !== cat && !L.basic) { cat = L.cat; body.append(el('p', { class: 'cat', text: cat })); }
+      const cc = 'c' + (Math.max(0, cats.indexOf(L.cat)) % 4);
+      if (L.cat !== cat && !L.basic) { cat = L.cat; body.append(el('p', { class: 'cat ' + cc, text: cat })); }
       if (L.basic && cat !== '#basic') { cat = '#basic'; body.append(el('p', { class: 'cat', text: T('Linee base (senza commento mossa per mossa)', 'Basic lines (no move-by-move comments)') })); }
       const mw = mastery(L, 'w'), mb = mastery(L, 'b'), pct = Math.round(Math.max(mw || 0, mb || 0) * 100);
       const nm = el('b', { text: L.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
       const info = (EN() ? `${L.lines.length} line${L.lines.length > 1 ? 's' : ''}` : `${L.lines.length} line${L.lines.length > 1 ? 'e' : 'a'}`) + (mw ? ` · ${WB('w')} ${Math.round(mw * 100)}%` : '') + (mb ? ` · ${WB('b')} ${Math.round(mb * 100)}%` : '');
-      body.append(el('button', { class: 'card lsn', on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))));
+      body.append(el('button', { class: 'card lsn ' + cc, on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))));
     }
   } else if (homeTab === 'gioca') {
     const col = el('select', {}, el('option', { value: 'w', text: T('Col Bianco', 'As White') }), el('option', { value: 'b', text: T('Col Nero', 'As Black') }));
@@ -158,7 +163,7 @@ function Home() {
       el('div', { class: 'row eq' }, col, lev),
       el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'pri', text: T('Inizia', 'Start'), style: 'flex:1', on: { click: () => { DB.set.color = col.value; DB.set.level = lev.value; persist(); go(Play, { color: col.value }); } } }))));
   } else {
-    for (const G of GAMES) body.append(el('button', { class: 'card lsn', on: { click: () => go(Historic, G.id) } }, el('b', { text: G.t }), el('small', { text: `${G.p} · ${G.y}` })));
+    GAMES.forEach((G, i) => body.append(el('button', { class: 'card lsn c' + (i % 4), on: { click: () => go(Historic, G.id) } }, el('b', { text: G.t }), el('small', { text: `${G.p} · ${G.y}` }))));
   }
 }
 
@@ -588,7 +593,16 @@ function LangPick() {
 }
 function Settings() {
   title(T('Impostazioni', 'Settings'));
-  $('#main').append(el('div', { class: 'card' }, el('p', { class: 'big', text: T('Lingua', 'Language') }), langButtons()));
+  const bd = DB.set.board || 'verde', ps = DB.set.pieces || 'cburnett';
+  // anteprima 2x2: colori della scacchiera b, pezzi del set p
+  const mini = (b, p) => el('div', { class: `mini pv bt-${b} ps-${p}` }, ...[['', 'wn'], ['d', 'bq'], ['d', 'bk'], ['', 'wp']].map(([c, k]) => el('div', { class: 'sq ' + c }, el('span', { class: 'pc ' + k }))));
+  const pick = (key, val) => { DB.set[key] = val; persist(); applyTheme(); show(); };
+  $('#main').append(
+    el('div', { class: 'card' }, el('p', { class: 'big', text: T('Lingua', 'Language') }), langButtons()),
+    el('div', { class: 'card' }, el('p', { class: 'big', text: T('Scacchiera', 'Board') }),
+      el('div', { class: 'opts' }, ...BOARDS.map(([id, it, en]) => el('button', { class: 'opt' + (id === bd ? ' on' : ''), on: { click: () => pick('board', id) } }, mini(id, ps), el('span', { text: T(it, en) }))))),
+    el('div', { class: 'card' }, el('p', { class: 'big', text: T('Pezzi', 'Pieces') }),
+      el('div', { class: 'opts' }, ...PIECESETS.map(([id, it, en]) => el('button', { class: 'opt' + (id === ps ? ' on' : ''), on: { click: () => pick('pieces', id) } }, mini(bd, id), el('span', { text: T(it, en) }))))));
 }
 
 go(LANG ? Home : LangPick);
