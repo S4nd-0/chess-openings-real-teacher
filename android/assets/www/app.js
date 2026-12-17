@@ -23,6 +23,11 @@ const ALL = [
   ...BASIC.map(b => ({ ...b, basic: true, lines: [{ n: T('Linea principale', 'Main line'), moves: parse(b.m).map(s => [s, '']) }] }))
 ];
 const byId = id => ALL.find(l => l.id === id);
+// colore della categoria (c0..c3), lo stesso della striscia nella lista
+const CATS = [...new Set(ALL.filter(l => !l.basic).map(l => l.cat))];
+const catCls = L => 'c' + (Math.max(0, CATS.indexOf(L.cat)) % 4);
+// i tasti della schermata prendono il colore dell'apertura scelta
+const accent = c => { document.documentElement.className = c ? 'k' + c.slice(1) : ''; };
 // una linea si allena con un colore solo se quel colore non vi gioca mosse sbagliate (? o ??)
 const isBad = s => /\?$/.test(s) && !/!\?$|\?!$/.test(s);
 const linesFor = (L, side) => L.lines.map((ln, i) => ({ ...ln, i })).filter(ln => !ln.moves.some((m, k) => (k % 2 === 0) === (side === 'w') && isBad(m[0])));
@@ -121,7 +126,7 @@ function go(screen, ...args) { stack.push([screen, args]); show(); }
 function show() {
   if (cleanup) { cleanup(); cleanup = null; }
   const [screen, args] = stack[stack.length - 1];
-  $('#main').textContent = ''; $('#main').scrollTop = 0;
+  $('#main').textContent = ''; $('#main').scrollTop = 0; accent(null);
   $('#back').hidden = stack.length < 2; $('#gear').hidden = screen !== Home;
   cleanup = screen(...args) || null;
 }
@@ -142,7 +147,7 @@ function Home() {
   if (homeTab === 'aperture') {
     let cat = '';
     body.append(el('p', { class: 'mute', text: T("Apri una lezione per vedere il perché di ogni mossa, poi allenati finché la linea non ti viene da sola.", 'Open a lesson to see the why behind every move, then practise until the line comes naturally.') }));
-    const cats = [...new Set(ALL.filter(l => !l.basic).map(l => l.cat))];
+    const cats = CATS;
     const ordered = [...cats.flatMap(c => ALL.filter(l => !l.basic && l.cat === c)), ...ALL.filter(l => l.basic)];
     for (const L of ordered) {
       const cc = 'c' + (Math.max(0, cats.indexOf(L.cat)) % 4);
@@ -169,7 +174,7 @@ function Home() {
 
 /* ---------- lezione ---------- */
 function Lesson(id) {
-  const L = byId(id); title(L.n);
+  const L = byId(id); title(L.n); accent(catCls(L));
   let li = 0, ply = 0, flip = false, ex = null, tok = 0;
   // ex = esplorazione fuori linea: { game, base, best }
   const lineGame = () => { const c = new Chess(); for (const m of L.lines[li].moves.slice(0, ply)) c.move(clean(m[0])); return c; };
@@ -358,6 +363,7 @@ function evTxt(w) { return Math.abs(w) >= 9000 ? (w > 0 ? T('il Bianco dà matto
 
 function Drill(id, side) {
   const L = byId(id), lines = linesFor(L, side), opp = side === 'w' ? 'b' : 'w', oppN = WB(opp);
+  accent(catCls(L));
   title(WB(side) + ' · ' + L.n);
   let ln, ply, game, mistakes, wrongNow, timer = null, done = false, mine = null;
   // mode: 'line' = linea del libro; 'alt' = muovi tu l'avversario; 'free' = fuori dal libro, giudica il motore
@@ -633,7 +639,7 @@ function Play(opts) {
 
 /* ---------- partite storiche ---------- */
 function Historic(id) {
-  const G = GAMES.find(g => g.id === id), line = parse(G.m); title(G.t);
+  const G = GAMES.find(g => g.id === id), line = parse(G.m); title(G.t); accent('c' + (GAMES.indexOf(G) % 4));
   let ply = 0;
   const board = Board(null), coach = coachBox();
   const prev = el('button', { text: '◀', on: { click: () => { if (ply > 0) { ply--; draw(); } } } });

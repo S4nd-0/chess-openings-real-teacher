@@ -1,0 +1,1 @@
+Dentro ogni apertura i bottoni prendono il colore della sua categoria (arancio, rosa, turchese, verde). Niente più bagliori attorno a bottoni e scacchiera.

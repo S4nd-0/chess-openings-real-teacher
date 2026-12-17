@@ -1,0 +1,1 @@
+Inside each opening the buttons take the colour of its category (orange, pink, teal, green). No more glow around buttons and board.
