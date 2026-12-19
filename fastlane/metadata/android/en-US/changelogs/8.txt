@@ -1,0 +1,11 @@
+Lots of new variations and traps, all checked with Stockfish.
+- New lessons: Englund Gambit, Latvian and Elephant Gambits, Four Knights/Halloween/Ponziani, Alekhine's Defence
+- Two Knights: Traxler, Fritz, Ulvestad
+- Italian: Møller Attack, Rousseau. Evans: the 8.Qd5 trap
+- Ruy Lopez: Fishing Pole, Mortimer, Tarrasch, Schliemann, the 5.Nxe5? mistake
+- King's Gambit: the 3.fxe5?? trap, Fischer, Muzio
+- Queen's Gambit: Albin and the Lasker Trap, QGA trap, Cambridge Springs
+- Vienna: Frankenstein-Dracula, 2...Bc5
+- Sicilian: Siberian Trap, Grand Prix
+- French: the 7...Nxd4?? trap, Milner-Barry, Tarrasch
+- Scandinavian, Philidor (Hanham), King's Indian (Four Pawns)

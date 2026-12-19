@@ -1,0 +1,11 @@
+Tante nuove varianti e trappole, tutte verificate con Stockfish.
+- Nuove lezioni: Gambetto Englund, Gambetti Lettone ed Elefante, Quattro Cavalli/Halloween/Ponziani, Difesa Alekhine
+- Due Cavalli: Traxler, Fritz, Ulvestad
+- Italiana: Attacco Møller, Rousseau. Evans: trappola 8.Qd5
+- Spagnola: Fishing Pole, Mortimer, Tarrasch, Schliemann, errore 5.Nxe5?
+- Gambetto di Re: trappola 3.fxe5??, Fischer, Muzio
+- Gambetto di Donna: Albin e trappola di Lasker, trappola dell'Accettato, Cambridge Springs
+- Viennese: Frankenstein-Dracula, 2...Bc5
+- Siciliana: trappola siberiana, Grand Prix
+- Francese: trappola 7...Nxd4??, Milner-Barry, Tarrasch
+- Scandinava, Philidor (Hanham), Indiana di Re (Quattro Pedoni)
