@@ -1,0 +1,4 @@
+Stafford Gambit with White: new lines in the Petrov lesson.
+- 6.Be2! and the plan against 6...h5 (7.c3 and 8.d4)
+- 6...Ng4 7.Bxg4! and 6...Qd4 7.O-O!
+- Traps: 6.Bg5? and 7.Nc3?? end in mate
