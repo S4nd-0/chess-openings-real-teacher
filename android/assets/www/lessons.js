@@ -1980,6 +1980,127 @@ window.LESSONS = [
    ['dxe5??',"Il Nero prende e5, ma l'alfiere g4 è attaccato dal pedone h3."],
    ['hxg4',"Il pedone prende l'alfiere: un pezzo in più. Giusto ritirare l'alfiere: 8...Bh5 o 8...Bf5."]
   ]}
+ ]},
+{id:'bdg', n:"Gambetto Blackmar-Diemer", cat:'1.d4', g:1, game:null,
+ intro:"Col Bianco dai un pedone per sviluppo rapido e la colonna f aperta, contro chi risponde 1...d5. Per Stockfish il Nero è un po' meglio se gioca bene, ma online il gambetto è pieno di trappole: impara le idee, le trappole e gli errori di entrambi i lati.",
+ main:[
+  ['d4',"Il pedone al centro."],
+  ['d5',"Il Nero risponde al centro."],
+  ['e4!?',"Il Gambetto Blackmar-Diemer: il Bianco offre subito il pedone e."],
+  ['dxe4',"Il Nero prende."],
+  ['Nc3',"Il cavallo attacca e4."],
+  ['Nf6',"Il Nero difende e4."],
+  ['f3',"Il cuore del gambetto: il Bianco offre un altro pedone per aprire la colonna f."],
+  ['exf3',"Il Nero accetta."],
+  ['Nxf3',"Il cavallo riprende: il Bianco ha un pedone in meno ma è più sviluppato."],
+  ['e6',"La Difesa Euwe: solida, apre la strada all'alfiere f8. Per Stockfish è la risposta migliore."],
+  ['Bd3',"L'alfiere punta h7, verso il re nero."],
+  ['c5',"Il Nero colpisce subito d4."],
+  ['dxc5',"Il Bianco cambia per aprire le linee."],
+  ['Bxc5',"L'alfiere riprende e si sviluppa."],
+  ['Qe2',"La donna si sviluppa e prepara l'arrocco lungo."],
+  ['O-O',"Il Nero mette al sicuro il re."],
+  ['Bf4',"L'alfiere si sviluppa sulla diagonale di c7."],
+  ['Qb6',"La donna attacca b2."],
+  ['O-O-O',"Il Bianco arrocca lungo e difende b2: il re si mette al sicuro e la torre va sulla colonna d. Il Nero ha un pedone in più, il Bianco gioco attivo."]
+ ],
+ vars:[
+  {n:"Trappola Halosar", at:8, moves:[
+   ['Qxf3',"Il Gambetto Ryder: la donna riprende e offre anche il pedone d4."],
+   ['Qxd4',"Il Nero prende anche d4: ora la colonna d è aperta."],
+   ['Be3',"Sviluppo con tempo: l'alfiere attacca la donna."],
+   ['Qb4',"La donna si ritira e attacca b2."],
+   ['O-O-O',"Il Bianco arrocca lungo: la torre va subito in d1, sulla colonna aperta."],
+   ['Bg4?',"Attacca la donna f3 e sembra forte, ma è l'errore. Giusto 7...c6."],
+   ['Nb5!',"Il cavallo lascia la donna in presa e minaccia c7. Ora il Nero deve giocare 8...Na6 (9.Qxb7 e il Bianco è meglio)."],
+   ['Bxf3??',"Il Nero prende la donna..."],
+   ['Nxc7#',"...e il cavallo dà matto: la torre d1 controlla d7 e d8, il pedone f7 chiude il re."]
+  ]},
+  {n:"Difesa Teichmann: 5...Bg4", at:8, moves:[
+   ['Nxf3',"Il cavallo riprende."],
+   ['Bg4',"La Difesa Teichmann: l'alfiere inchioda il cavallo f3."],
+   ['h3',"Chiede all'alfiere cosa vuole fare."],
+   ['Bxf3',"Il Nero cambia."],
+   ['Qxf3',"La donna riprende e punta b7."],
+   ['c6',"Controlla d5 e prepara ...e6: struttura solida."],
+   ['Be3',"L'alfiere difende d4."],
+   ['e6',"Solido."],
+   ['Bd3',"Sviluppo."],
+   ['Nbd7',"Sviluppo."],
+   ['O-O',"Il Bianco arrocca: la coppia degli alfieri e lo sviluppo compensano il pedone. Per Stockfish la posizione è pari."]
+  ]},
+  {n:"Errore tipico: 7...Qxd4??", at:8, moves:[
+   ['Nxf3',"Il cavallo riprende."],
+   ['Bg4',"La Difesa Teichmann."],
+   ['h3',"Chiede all'alfiere cosa vuole fare."],
+   ['Bxf3',"Il Nero cambia."],
+   ['Qxf3',"La donna riprende e punta b7."],
+   ['Qxd4??',"Il Nero prende d4, ma dimentica b7."],
+   ['Qxb7',"La donna prende b7 e attacca la torre a8 e il cavallo b8: il Bianco vince materiale."]
+  ]},
+  {n:"Teichmann: 6...Bh5 7.g4", at:8, moves:[
+   ['Nxf3',"Il cavallo riprende."],
+   ['Bg4',"La Difesa Teichmann."],
+   ['h3',"Chiede all'alfiere cosa vuole fare."],
+   ['Bh5',"L'alfiere mantiene l'inchiodatura."],
+   ['g4',"Il Bianco caccia l'alfiere con i pedoni."],
+   ['Bg6',"L'alfiere si ritira."],
+   ['Ne5',"Il cavallo va al centro e minaccia di prendere g6."],
+   ['e6',"Sviluppo."],
+   ['Bg2',"L'alfiere sulla grande diagonale, contro b7."],
+   ['c6',"Il Nero difende b7: posizione pari secondo Stockfish."]
+  ]},
+  {n:"Difesa Bogoljubov: 5...g6", at:8, moves:[
+   ['Nxf3',"Il cavallo riprende."],
+   ['g6',"La Difesa Bogoljubov: fianchetto."],
+   ['Bc4',"L'alfiere punta f7."],
+   ['Bg7',"Il Nero completa il fianchetto."],
+   ['O-O',"Arrocco: la torre f1 sulla colonna aperta."],
+   ['O-O',"Arrocco."],
+   ['Qe1',"Il piano tipico: la donna va in h4, poi Bh6 contro il re."],
+   ['Nc6',"Sviluppo e pressione su d4."],
+   ['Qh4',"La donna è pronta per Bh6. Il Nero difende con ...Bf5 ed è meglio per Stockfish: attacca col piano, non a caso."]
+  ]},
+  {n:"Difesa Gunderam: 5...Bf5", at:8, moves:[
+   ['Nxf3',"Il cavallo riprende."],
+   ['Bf5',"La Difesa Gunderam: l'alfiere esce prima di ...e6."],
+   ['Ne5',"Il cavallo va al centro."],
+   ['e6',"Sviluppo."],
+   ['g4',"Il Bianco caccia l'alfiere con il pedone."],
+   ['Be4!',"La ritirata migliore: l'alfiere si offre al cambio."],
+   ['Nxe4',"Il Bianco cambia."],
+   ['Nxe4',"Il cavallo riprende al centro: posizione pari."]
+  ]},
+  {n:"Errore tipico: 10.Bxb8?", at:18, moves:[
+   ['Bxb8?',"Il Bianco prende il cavallo e dimentica b2."],
+   ['Qxb2',"La donna prende b2 e attacca la torre a1 e il cavallo c3."],
+   ['Kd2',"Il re difende c3."],
+   ['Rxb8',"Il Nero riprende l'alfiere: ha due pedoni in più e il re bianco è esposto. Giusto 10.O-O-O."]
+  ]},
+  {n:"Contrattacco Lemberger: 3...e5", at:4, moves:[
+   ['Nc3',"Il cavallo attacca e4."],
+   ['e5',"Il Contrattacco Lemberger: il Nero restituisce il pedone e colpisce d4."],
+   ['Nxe4',"Il cavallo riprende e4."],
+   ['Qxd4',"La donna prende d4."],
+   ['Qxd4',"Il Bianco cambia le donne."],
+   ['exd4',"Il Nero riprende."],
+   ['Nf3',"Il cavallo attacca d4."],
+   ['Nc6',"Il Nero difende d4."],
+   ['Bb5',"L'alfiere inchioda il cavallo: finale tranquillo, per Stockfish il Nero è appena meglio."]
+  ]},
+  {n:"Rifiutare: 4...c6", at:7, moves:[
+   ['c6',"Il Nero rifiuta il secondo pedone e difende d5."],
+   ['fxe4',"Il Bianco recupera il pedone."],
+   ['e5',"Il Nero colpisce subito d4."],
+   ['dxe5',"Il Bianco cambia."],
+   ['Qxd1+',"Cambio delle donne."],
+   ['Nxd1',"Il cavallo riprende."],
+   ['Nxe4',"Il Nero riprende il pedone: posizione pari."]
+  ]},
+  {n:"Errore tipico: 4...e3?", at:7, moves:[
+   ['e3?',"Il Nero restituisce il pedone subito."],
+   ['Bxe3',"L'alfiere prende e si sviluppa: il Bianco ha un buono sviluppo senza aver dato niente."]
+  ]}
  ]}
 ];
 
