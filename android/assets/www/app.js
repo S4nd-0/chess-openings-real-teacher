@@ -137,7 +137,7 @@ $('#gear').onclick = () => go(Settings);
 const title = t => { $('#title').textContent = t; };
 
 /* ---------- home ---------- */
-let homeTab = 'aperture';
+let homeTab = 'aperture', homeQ = '';
 function Home() {
   title('Chess Openings');
   const tabs = el('div', { class: 'tabs' });
@@ -145,18 +145,42 @@ function Home() {
   for (const [k, n] of [['aperture', T('Aperture', 'Openings')], ['gioca', T('Gioca', 'Play')], ['storiche', T('Partite', 'Games')]]) tabs.append(el('button', { class: homeTab === k ? 'on' : '', text: n, on: { click: () => { homeTab = k; show(); } } }));
   $('#main').append(tabs, body);
   if (homeTab === 'aperture') {
+    const q = el('input', { type: 'search', class: 'search', placeholder: T('Cerca aperture, varianti, trappole, mosse…', 'Search openings, lines, traps, moves…'), 'aria-label': T('Cerca', 'Search') });
+    const list = el('div'), res = el('div');
+    q.value = homeQ;
+    q.addEventListener('input', () => { homeQ = q.value; search(); });
+    body.append(q, res, list);
+    // ricerca: nome della lezione, nome della variante o mosse (senza accenti, maiuscole, !? +#)
+    const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function search() {
+      res.textContent = '';
+      const words = fold(homeQ).split(/\s+/).filter(Boolean);
+      list.hidden = words.length > 0;
+      if (!words.length) return;
+      const hits = [];
+      for (const L of ALL) L.lines.forEach((ln, i) => {
+        const hay = fold(L.n + ' ' + ln.n + ' ' + L.cat) + ' ' + ln.moves.map(m => norm(m[0]).toLowerCase()).join(' ');
+        if (words.every(w => hay.includes(w.replace(/[!?+#]/g, '')))) hits.push([L, ln, i]);
+      });
+      res.append(el('p', { class: 'mute', text: hits.length ? T(`${hits.length} risultat${hits.length > 1 ? 'i' : 'o'}`, `${hits.length} result${hits.length > 1 ? 's' : ''}`) : T('Nessun risultato', 'No results') }));
+      for (const [L, ln, i] of hits.slice(0, 80)) {
+        const nm = el('b', { text: ln.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
+        res.append(el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Lesson, L.id, i) } }, nm, el('small', { text: L.n })));
+      }
+    }
+    search();
     let cat = '';
-    body.append(el('p', { class: 'mute', text: T("Apri una lezione per vedere il perché di ogni mossa, poi allenati finché la linea non ti viene da sola.", 'Open a lesson to see the why behind every move, then practise until the line comes naturally.') }));
+    list.append(el('p', { class: 'mute', text: T("Apri una lezione per vedere il perché di ogni mossa, poi allenati finché la linea non ti viene da sola.", 'Open a lesson to see the why behind every move, then practise until the line comes naturally.') }));
     const cats = CATS;
     const ordered = [...cats.flatMap(c => ALL.filter(l => !l.basic && l.cat === c)), ...ALL.filter(l => l.basic)];
     for (const L of ordered) {
       const cc = 'c' + (Math.max(0, cats.indexOf(L.cat)) % 4);
-      if (L.cat !== cat && !L.basic) { cat = L.cat; body.append(el('p', { class: 'cat ' + cc, text: cat })); }
-      if (L.basic && cat !== '#basic') { cat = '#basic'; body.append(el('p', { class: 'cat', text: T('Linee base (senza commento mossa per mossa)', 'Basic lines (no move-by-move comments)') })); }
+      if (L.cat !== cat && !L.basic) { cat = L.cat; list.append(el('p', { class: 'cat ' + cc, text: cat })); }
+      if (L.basic && cat !== '#basic') { cat = '#basic'; list.append(el('p', { class: 'cat', text: T('Linee base (senza commento mossa per mossa)', 'Basic lines (no move-by-move comments)') })); }
       const mw = mastery(L, 'w'), mb = mastery(L, 'b'), pct = Math.round(Math.max(mw || 0, mb || 0) * 100);
       const nm = el('b', { text: L.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
       const info = (EN() ? `${L.lines.length} line${L.lines.length > 1 ? 's' : ''}` : `${L.lines.length} line${L.lines.length > 1 ? 'e' : 'a'}`) + (mw ? ` · ${WB('w')} ${Math.round(mw * 100)}%` : '') + (mb ? ` · ${WB('b')} ${Math.round(mb * 100)}%` : '');
-      body.append(el('button', { class: 'card lsn ' + cc, on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))));
+      list.append(el('button', { class: 'card lsn ' + cc, on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))));
     }
   } else if (homeTab === 'gioca') {
     const col = el('select', {}, el('option', { value: 'w', text: T('Col Bianco', 'As White') }), el('option', { value: 'b', text: T('Col Nero', 'As Black') }));
@@ -173,9 +197,9 @@ function Home() {
 }
 
 /* ---------- lezione ---------- */
-function Lesson(id) {
+function Lesson(id, start = 0) {
   const L = byId(id); title(L.n); accent(catCls(L));
-  let li = 0, ply = 0, flip = false, ex = null, tok = 0;
+  let li = start, ply = Math.min(L.lines[start].at || 0, L.lines[start].moves.length), flip = false, ex = null, tok = 0;
   // ex = esplorazione fuori linea: { game, base, best }
   const lineGame = () => { const c = new Chess(); for (const m of L.lines[li].moves.slice(0, ply)) c.move(clean(m[0])); return c; };
   const cur = () => ex ? ex.game : lineGame();
@@ -193,6 +217,8 @@ function Lesson(id) {
   const game = L.game && GAMES.find(g => g.id === L.game);
   $('#main').append(board.node, el('div', { class: 'nav' }, first, prev, next, flipB), retB, chips, coach.box, el('div', { class: 'row eq', style: 'margin-top:12px' }, trainW, trainB),
     game ? el('button', { class: 'card lsn', style: 'margin-top:12px', on: { click: () => go(Historic, game.id) } }, el('b', { text: T('Partita storica: ', 'Historic game: ') + game.t }), el('small', { text: `${game.p} · ${game.y}` })) : '');
+  // aperta dalla ricerca: il bottone della variante scelta resta visibile
+  if (li) requestAnimationFrame(() => { const c = chips.children[li]; chips.scrollLeft = c.offsetLeft - chips.offsetLeft - 12; });
   function leave() { ex = null; tok++; tp.clear(); }
   function back1() {
     if (ex) { tok++; ex.game.undo(); tp.clear(); if (!ex.game.history().length) ex = null; else coach.set(T('Mossa annullata', 'Move taken back'), T('Muovi un pezzo di nuovo, oppure ▶ per la mossa del motore.', 'Move a piece again, or ▶ for the engine move.'), '', T('Esplorazione fuori dalla linea', 'Exploring outside the line')); draw(); return; }

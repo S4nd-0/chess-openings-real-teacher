@@ -1,0 +1,1 @@
+Barra di ricerca nella lista delle aperture: trova lezioni, varianti, trappole ed errori tipici per nome o per mossa (es. Qc1#) e apre la lezione direttamente sulla variante scelta.

@@ -1,0 +1,1 @@
+Search bar in the openings list: finds lessons, lines, traps and typical mistakes by name or by move (e.g. Qc1#) and opens the lesson right on the chosen line.
