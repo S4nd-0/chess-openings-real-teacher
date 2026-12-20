@@ -1,0 +1,1 @@
+35 nuove linee di errori tipici e trappole in quasi tutte le lezioni (Halloween, Scozzese, Italiana, Siciliana, Londra, Nimzo, Grünfeld e altre), controllate con Stockfish.

@@ -1,0 +1,1 @@
+35 new lines of typical mistakes and traps across almost every lesson (Halloween, Scotch, Italian, Sicilian, London, Nimzo, Grünfeld and more), checked with Stockfish.

@@ -85,6 +85,14 @@ window.LESSONS = [
    ['Bf7+!',"Scacco: il re nero deve muoversi e non potrà più arroccare."],
    ['Kd8',"Unica casa."],
    ['Bb3',"L'alfiere si ritira: il re nero resta al centro, il Bianco è molto meglio."]
+  ]},
+  {n:"Errore tipico: 6...Nxe4?", at:11, moves:[
+   ['Nxe4?',"Il pedone e4 sembra libero, ma l'alfiere c5 è attaccato dal pedone d4."],
+   ['dxc5',"Il pedone prende l'alfiere: il Bianco ha un pezzo per un pedone. Serviva 6...Bb4+."]
+  ]},
+  {n:"Errore tipico: 8.Kxd2?", at:14, moves:[
+   ['Kxd2?',"Riprendere col re sembra comodo, ma lascia e4 senza difesa."],
+   ['Nxe4+',"Il cavallo prende e4 con scacco: il Nero è meglio. Giusto 8.Nbxd2, che difende e4."]
   ]}
  ]},
 
@@ -135,6 +143,10 @@ window.LESSONS = [
    ['Qd5!',"...ma la donna minaccia matto in f7 e attacca il cavallo e4."],
    ['Qe7',"Difende f7, ma il cavallo cade."],
    ['Qxe4',"Il Bianco vince un pezzo."]
+  ]},
+  {n:"Errore tipico: 10.Bxd5?", at:18, moves:[
+   ['Bxd5?',"Il Bianco cambia l'alfiere d'attacco per il cavallo."],
+   ['Qxd5',"La donna riprende al centro: l'attacco è finito e il Nero ha un pedone in più. Giusto 10.Ba3."]
   ]}
  ]},
 
@@ -255,6 +267,23 @@ window.LESSONS = [
    ['cxd4',"Il Bianco riprende e ha il centro."],
    ['Bb4+',"Scacco: si arriva a posizioni dell'Italiana."],
    ['Bd2',"Para lo scacco offrendo il cambio."]
+  ]},
+  {n:"Errore tipico: 5...Nxe4??", at:9, moves:[
+   ['Nxe4??',"Il Nero prende e4 pensando di riprendere c6 dopo."],
+   ['Nxd8',"Ma il cavallo c6 prende la donna! Bisognava riprendere subito: 5...bxc6."],
+   ['Kxd8',"Il Nero ha dato la donna per un cavallo."]
+  ]},
+  {n:"Errore tipico: 7...Qb4+?", at:13, moves:[
+   ['Qb4+?',"Uno scacco senza scopo: il cavallo f6 resta attaccato dal pedone e5. Serviva 7...Nd5."],
+   ['c3',"Il pedone para lo scacco e caccia la donna."],
+   ['Qe7',"La donna torna indietro."],
+   ['exf6',"Il Bianco prende il cavallo: un pezzo in più."]
+  ]},
+  {n:"Trappola: 9.cxd5?? e l'alfiere a6", at:16, moves:[
+   ['cxd5??',"Il Bianco prende il cavallo, ma apre la diagonale dell'alfiere a6 verso la donna e2."],
+   ['Bxe2',"L'alfiere prende la donna!"],
+   ['Bxe2',"Il Bianco riprende."],
+   ['cxd5',"Il Nero riprende il pedone: ha dato un alfiere e un cavallo per la donna. Serviva 9.b3."]
   ]}
  ]},
 
@@ -586,6 +615,48 @@ window.LESSONS = [
    ['exd6',"Presa en passant."],
    ['Qxd6',"La donna riprende."],
    ['Ne4',"Il cavallo attacca la donna d6 con tempo: posizione pari."]
+  ]},
+  {n:"Trappola Smith-Morra: 6...Bg4?", at:2, moves:[
+   ['d4',"Il Gambetto Smith-Morra."],
+   ['cxd4',"Il Nero prende."],
+   ['c3',"Il Bianco offre un altro pedone."],
+   ['dxc3',"Il Nero accetta."],
+   ['Nxc3',"Il cavallo riprende: sviluppo rapido."],
+   ['Nc6',"Sviluppo."],
+   ['Nf3',"Sviluppo."],
+   ['d6',"Libera l'alfiere c8."],
+   ['Bc4',"L'alfiere punta f7."],
+   ['Bg4?',"Inchioda il cavallo f3, ma lascia f7 debole."],
+   ['Bxf7+!',"Sacrificio: l'alfiere prende f7 con scacco."],
+   ['Kxf7',"Il re deve prendere."],
+   ['Ng5+',"Il cavallo dà scacco e scopre la donna d1 sull'alfiere g4."],
+   ['Ke8',"Il re si ritira."],
+   ['Qxg4',"La donna prende l'alfiere: il Bianco ha recuperato il pezzo con un pedone in più e il re nero non può arroccare."]
+  ]},
+  {n:"Smith-Morra: 6...Nf6? 7.e5!", at:2, moves:[
+   ['d4',"Il Gambetto Smith-Morra."],
+   ['cxd4',"Il Nero prende."],
+   ['c3',"Il Bianco offre un altro pedone."],
+   ['dxc3',"Il Nero accetta."],
+   ['Nxc3',"Il cavallo riprende."],
+   ['Nc6',"Sviluppo."],
+   ['Nf3',"Sviluppo."],
+   ['d6',"Libera l'alfiere c8."],
+   ['Bc4',"L'alfiere punta f7."],
+   ['Nf6?',"Sviluppo naturale ma imprudente: il cavallo può essere cacciato. Meglio 6...e6."],
+   ['e5!',"Il pedone attacca il cavallo f6."],
+   ['dxe5',"Il Nero prende."],
+   ['Qxd8+',"Il Bianco cambia le donne con scacco."],
+   ['Kxd8',"Unica: su 9...Nxd8? 10.Nb5 minaccia Nc7+."],
+   ['Ng5',"Il cavallo attacca f7: il re nero non può arroccare e il Bianco recupera il pedone con gioco migliore."]
+  ]},
+  {n:"Dragone: 6...Ng4? 7.Bb5+!", at:9, moves:[
+   ['g6',"Il Dragone."],
+   ['Be3',"L'alfiere si sviluppa."],
+   ['Ng4?',"Il cavallo attacca l'alfiere e3: sembra fastidioso."],
+   ['Bb5+!',"Scacco: l'alfiere f1 si toglie e apre la strada alla donna d1 verso g4."],
+   ['Bd7',"Il Nero para lo scacco."],
+   ['Qxg4',"La donna prende il cavallo: il Bianco ha un pezzo in più. Anche altre parate perdono materiale."]
   ]}
  ]},
 
@@ -727,6 +798,18 @@ window.LESSONS = [
    ['Qe2',"Sembra innocua, ma prepara Nd6."],
    ['Ngf6??',"Errore: ora il pedone e7 è inchiodato dalla donna."],
    ['Nd6#',"Matto soffocato: il pedone e7 non può prendere perché è inchiodato. Con 5.Qe2 gioca 5...Ndf6."]
+  ]},
+  {n:"Trappola: 5.Ng5 h6?! 6.Ne6!", at:7, moves:[
+   ['Nd7',"Il Nero prepara Ngf6."],
+   ['Ng5',"Il cavallo punta f7 ed e6."],
+   ['h6?!',"Caccia il cavallo, ma indebolisce e6. Meglio 5...Ngf6."],
+   ['Ne6!',"Il cavallo si offre in e6!"],
+   ['Qa5+',"La risposta giusta: non prendere subito."],
+   ['Bd2',"Il Bianco para lo scacco."],
+   ['Qb6',"La donna attacca d4 e b2."],
+   ['Bd3',"Sviluppo: l'alfiere punta g6."],
+   ['fxe6??',"Prendere il cavallo apre il re nero."],
+   ['Qh5+',"Scacco: il re nero è esposto sulle case bianche e il Bianco vince (Stockfish: +5)."]
   ]}
  ]},
 
@@ -774,6 +857,12 @@ window.LESSONS = [
    ['Ne5',"Il cavallo minaccia di prendere l'alfiere g6."],
    ['c6',"Il Nero dà una casa alla donna e protegge b5."],
    ['h4',"Minaccia h5: l'alfiere g6 rischia di restare senza case. Il Bianco è meglio."]
+  ]},
+  {n:"Errore tipico: 6.Nd5??", at:8, moves:[
+   ['Bd2',"Sviluppo: se il cavallo c3 si sposta, l'alfiere attacca la donna a5."],
+   ['c6',"Il Nero controlla d5 e b5."],
+   ['Nd5??',"Sembra forte: scopre l'attacco alla donna e minaccia c7. Ma d5 non è difeso."],
+   ['Qxd5',"La donna prende il cavallo e si mette al sicuro: il Nero ha un pezzo in più."]
   ]}
  ]},
 
@@ -1110,6 +1199,24 @@ window.LESSONS = [
    ['c4',"Il Nero attacca la donna."],
    ['Qc2',"La donna si ritira; b2 è salvo."],
    ['Nc6',"Sviluppo: posizione normale."]
+  ]},
+  {n:"Errore tipico: 6.dxc5? e il pedone b2", at:9, moves:[
+   ['Qb6',"La donna attacca b2."],
+   ['dxc5?',"Il Bianco prende un pedone e lascia b2. Giusto 6.Qb3 o 6.Qc2."],
+   ['Qxb2',"La donna prende b2 e attacca la torre a1."],
+   ['Nbd2',"Il Bianco difende."],
+   ['Bxc5',"Il Nero recupera il pedone ed è meglio."]
+  ]},
+  {n:"Trappola: 4...Qxb2? 5.Nxd5!", at:2, moves:[
+   ['Bf4',"Il Londra."],
+   ['c5',"Il Nero attacca d4."],
+   ['e3',"Il Bianco sostiene d4."],
+   ['Qb6',"La donna attacca b2."],
+   ['Nc3!',"Il Bianco sviluppa e lascia b2 in presa."],
+   ['Qxb2?',"La donna prende il pedone..."],
+   ['Nxd5!',"...ma ora d5 non è più difeso dalla donna: il cavallo lo prende e minaccia Nc7+, forchetta su re e torre."],
+   ['Nf6',"Il Nero sviluppa e attacca il cavallo d5."],
+   ['Rb1',"La torre caccia la donna e Nc7+ resta nell'aria: il Bianco vince materiale (Stockfish: +6)."]
   ]}
  ]},
 
@@ -1159,6 +1266,12 @@ window.LESSONS = [
    ['Be2',"Sviluppo."],
    ['exd5',"Il Nero cambia."],
    ['cxd5',"Il Bianco riprende: struttura tipo Benoni, gioco tagliente."]
+  ]},
+  {n:"Errore tipico: 9...Nxe4?", at:17, moves:[
+   ['Nxe4?',"Il Nero prende e4 contando sul colpo ...f5."],
+   ['Nxe4',"Ma il cavallo c3 lo difende."],
+   ['f5',"Il Nero spera di recuperare il pezzo."],
+   ['Nc3',"Il cavallo torna indietro: il Bianco ha un pezzo per un pedone."]
   ]}
  ]},
 
@@ -1192,6 +1305,13 @@ window.LESSONS = [
    ['Ngxe5',"Il Nero recupera il pedone."],
    ['axb4??',"Il Bianco prende l'alfiere..."],
    ['Nd3#',"Matto soffocato: il pedone e2 è inchiodato dalla donna e7."]
+  ]},
+  {n:"Trappola: 5.e4? Nxf2!", at:7, moves:[
+   ['Bc5',"L'alfiere punta f2."],
+   ['e4?',"Il Bianco prende il centro, ma dimentica f2. Giusto 5.e3."],
+   ['Nxf2!',"Il cavallo prende f2: forchetta su donna d1 e torre h1, ed è difeso dall'alfiere c5."],
+   ['Qd5',"La donna attacca l'alfiere c5 e f7."],
+   ['d6!',"Difende l'alfiere: il cavallo f2 resta forte e il Nero è in netto vantaggio."]
   ]}
  ]},
 
@@ -1265,6 +1385,11 @@ window.LESSONS = [
    ['Be2',"Sviluppo e arrocco pronto."],
    ['O-O',"Arrocco."],
    ['O-O',"Arrocco: posizione equilibrata."]
+  ]},
+  {n:"Errore tipico: 4...dxe4?", at:7, moves:[
+   ['dxe4?',"Il Nero prende e4, ma il cavallo f6 è attaccato dal pedone e5."],
+   ['exf6',"Il pedone prende il cavallo."],
+   ['Qxf6',"Il Nero ha due pedoni per un pezzo: troppo poco. Giusto 4...Nxe4."]
   ]}
  ]},
 
@@ -1307,6 +1432,10 @@ window.LESSONS = [
    ['Nf3',"Difende d4."],
    ['Bg4',"Inchioda il cavallo che difende d4."],
    ['Be2',"Toglie l'inchiodatura: posizione equilibrata, il Bianco ha un pedone isolato in d4."]
+  ]},
+  {n:"Errore tipico: 10.Kxd2?", at:18, moves:[
+   ['Kxd2?',"Riprendere col re lascia e4 senza difesa."],
+   ['Nxe4+',"Il cavallo prende e4 con scacco: il Nero è meglio. Giusto 10.Nxd2."]
   ]}
  ]},
 
@@ -1339,6 +1468,17 @@ window.LESSONS = [
    ['O-O',"Il Bianco arrocca."],
    ['c5',"Il Nero colpisce d4: bisogna rompere il centro prima che avanzi."],
    ['d5',"Il Bianco chiude con spazio: il Nero gioca sul lato di donna con ...Rb8 e ...b5."]
+  ]},
+  {n:"Errore tipico: 4...Nxe4?", at:7, moves:[
+   ['Nxe4?',"Il pedone e4 sembra libero..."],
+   ['Nxe4',"...ma è difeso dal cavallo c3."],
+   ['d5',"Il Nero spera di recuperare il pezzo con la forchetta."],
+   ['Nc5',"Il cavallo si salva e il Nero ha solo un pedone per il pezzo."]
+  ]},
+  {n:"Errore tipico: 7.Bxb5?", at:12, moves:[
+   ['Bxb5?',"L'alfiere prende b5 sperando nei pedoni del lato di donna."],
+   ['cxb5',"Il Nero prende."],
+   ['Nxb5',"Due pedoni per un alfiere non bastano: il Nero è meglio. Giusto 7.Nge2 o 7.a4."]
   ]}
  ]},
 
@@ -1376,6 +1516,14 @@ window.LESSONS = [
    ['b6',"Prepara ...Bb7 per controllare e4 dall'altro lato."],
    ['Bg5',"Inchioda il cavallo f6."],
    ['Bb7',"L'alfiere sulla grande diagonale: lotta per la casa e4."]
+  ]},
+  {n:"Errore tipico: 10.dxc5??", at:18, moves:[
+   ['dxc5??',"Il Bianco prende c5 invece di riprendere in c4..."],
+   ['cxd3',"...e il pedone c4 cattura l'alfiere d3: il Nero ha un pezzo in più."]
+  ]},
+  {n:"Errore tipico: 8.Bxh7+?", at:14, moves:[
+   ['Bxh7+?',"Il sacrificio greco in h7: qui non funziona."],
+   ['Kxh7',"Il re prende. Dopo 9.Ng5+ Kg8 la donna non può andare in h5, controllata dal cavallo f6: il Bianco ha solo perso un alfiere per un pedone."]
   ]}
  ]},
 
@@ -1415,6 +1563,19 @@ window.LESSONS = [
    ['Qxc4',"La donna riprende."],
    ['O-O',"Il re al sicuro."],
    ['e4',"Il Bianco ha il centro ideale: il Nero lo attaccherà con ...Bg4, ...Nc6 o ...a6 e ...b5."]
+  ]},
+  {n:"Errore tipico: 5...Bg7?", at:9, moves:[
+   ['Bg7?',"Il Nero sviluppa l'alfiere, ma dimentica che il cavallo d5 è attaccato."],
+   ['Nxd5',"Il cavallo prende: il Bianco ha un pezzo in più. Giusto 5...Nxc3."]
+  ]},
+  {n:"Sistema russo: 5...Be6? e il pedone b7", at:6, moves:[
+   ['Nf3',"Sviluppo."],
+   ['Bg7',"Sviluppo."],
+   ['Qb3',"La donna attacca d5 e, dietro, b7."],
+   ['Be6?',"Difende d5 ma lascia b7 senza difesa. Giusto 5...dxc4."],
+   ['Qxb7',"La donna prende b7."],
+   ['Nbd7',"Il Nero sviluppa."],
+   ['cxd5',"Il Bianco ha due pedoni in più."]
   ]}
  ]},
 
@@ -1458,6 +1619,15 @@ window.LESSONS = [
    ['Qxh5+',"La donna si sacrifica con scacco."],
    ['Rxh5',"La torre prende."],
    ['Bg6#',"Matto: i pedoni f e g avanzati hanno lasciato il re senza difesa."]
+  ]},
+  {n:"Trappola: 4.e4 gxh4?? 5.Qh5#", at:2, moves:[
+   ['Bg5',"L'alfiere attacca e7 e provoca h6."],
+   ['h6',"Il Nero caccia l'alfiere."],
+   ['Bh4',"L'alfiere resta sulla diagonale."],
+   ['g5',"Lo caccia ancora."],
+   ['e4?!',"Il Bianco lascia l'alfiere e apre la diagonale della donna verso h5."],
+   ['gxh4??',"Il Nero prende l'alfiere. Giusto 4...Bg7."],
+   ['Qh5#',"Scacco matto: f7 e g6 sono vuote e il re non ha case."]
   ]}
  ]},
 
@@ -1495,6 +1665,12 @@ window.LESSONS = [
    ['d6',"Sviluppo calmo: il Nero ha comunque un buon gioco sul lato di donna."],
    ['e4',"Il Bianco prende il centro."],
    ['g6',"Fianchetto: l'alfiere g7 premerà su b2."]
+  ]},
+  {n:"Errore tipico: 8.Nf3??", at:14, moves:[
+   ['Nf3??',"Il Bianco sviluppa e dimentica di riprendere l'alfiere f1."],
+   ['Bxg2',"L'alfiere scappa prendendo g2 e attacca la torre h1."],
+   ['Rg1',"La torre si salva."],
+   ['Bh3',"Il Nero ha un pezzo in più. Giusto 8.Kxf1: si perde l'arrocco, ma il re va poi in g2."]
   ]}
  ]},
 
@@ -1529,6 +1705,15 @@ window.LESSONS = [
    ['d3',"Apre l'alfiere c1."],
    ['d6',"Lo stesso."],
    ['e4',"Il Sistema Botvinnik: c4 ed e4 stringono la casa d5."]
+  ]},
+  {n:"Errore tipico: 5.Bxc6?", at:3, moves:[
+   ['Nc6',"Sviluppo."],
+   ['g3',"Prepara il fianchetto."],
+   ['g6',"Il Nero fa lo stesso."],
+   ['Bg2',"L'alfiere sulla grande diagonale."],
+   ['Bg7',"Anche il Nero."],
+   ['Bxc6?',"Il Bianco doppia i pedoni neri, ma cede l'alfiere che difende il suo re."],
+   ['bxc6',"Le case bianche intorno al re bianco sono deboli: il Nero è meglio."]
   ]}
  ]},
 {id:'englund', n:"Gambetto Englund", cat:'1.d4', g:1, game:null,
@@ -1558,6 +1743,14 @@ window.LESSONS = [
    ['Bxc3',"L'alfiere prende..."],
    ['Qxc3??',"...la donna riprende e lascia c1."],
    ['Qc1#',"Scacco matto: il re è chiuso dai suoi pezzi."]
+  ]},
+  {n:"Errore tipico: 5...Qb4+?", at:9, moves:[
+   ['Qb4+?',"Scacco con attacco a b2: sembra forte."],
+   ['c3',"Il pedone para lo scacco e attacca la donna."],
+   ['Nxf6',"Il Nero riprende f6 e lascia la donna attaccata."],
+   ['Qxc6!',"Prima la donna prende il cavallo c6..."],
+   ['dxc6',"...il Nero riprende..."],
+   ['cxb4',"...poi il pedone prende la donna b4: il Bianco ha un pezzo in più."]
   ]}
  ]},
 {id:'lettone', n:"Gambetti Lettone ed Elefante", cat:'1.e4 e5', g:1, game:null,
@@ -1590,6 +1783,14 @@ window.LESSONS = [
    ['Nc6',"Sviluppo."],
    ['dxe4',"Il Bianco prende e4: ha un pedone in più."],
    ['Qe6',"La donna si sposta dalla colonna d: il Bianco ha un pedone in più ed è meglio."]
+  ]},
+  {n:"Errore tipico: 3...fxe4? 4.Qh5+!", at:5, moves:[
+   ['fxe4?',"Il Nero prende e4, ma apre la diagonale e8-h5."],
+   ['Qh5+',"Scacco!"],
+   ['g6',"Unica parata."],
+   ['Nxg6',"Il cavallo prende g6 e attacca la torre h8."],
+   ['hxg6',"Il Nero prende il cavallo, ma apre la colonna h."],
+   ['Qxh8',"La donna prende la torre h8: il Bianco è nettamente meglio."]
   ]}
  ]},
 {id:'quattrocavalli', n:"Quattro Cavalli, Halloween e Ponziani", cat:'1.e4 e5', g:0, game:null,
@@ -1650,6 +1851,77 @@ window.LESSONS = [
    ['Be2',"Sviluppo."],
    ['a6',"Toglie b5 ai pezzi bianchi."],
    ['O-O',"Arrocco: posizione equilibrata."]
+  ]},
+  {n:"Trappola Halloween: 8...Nxc3? e l'alfiere b4", at:6, moves:[
+   ['Nxe5?!',"Il Gambetto Halloween: il Bianco dà un cavallo per il centro."],
+   ['Nxe5',"Il Nero prende."],
+   ['d4',"Il pedone caccia il cavallo."],
+   ['Nc6',"Il cavallo si ritira."],
+   ['d5',"Lo caccia di nuovo."],
+   ['Bb4!',"La risposta migliore: contrattacca e4."],
+   ['dxc6',"Il Bianco prende il cavallo."],
+   ['Nxe4',"Il Nero prende e4 e minaccia c3."],
+   ['Qd4',"La donna attacca l'alfiere b4, il cavallo e4 e g7."],
+   ['Nxc3?',"Il cavallo prende c3, ma l'alfiere b4 resta in presa. Serviva 8...Qe7, che difende b4 ed e4."],
+   ['Qxb4!',"La donna prende l'alfiere b4."],
+   ['Nd5',"Il cavallo attacca la donna."],
+   ['cxb7!',"Il Bianco ignora l'attacco: il pedone prende b7 e minaccia la torre a8."],
+   ['Nxb4',"Il Nero prende la donna..."],
+   ['bxa8=Q',"...ma il pedone diventa donna in a8: il Bianco è in netto vantaggio."]
+  ]},
+  {n:"Trappola Halloween: 8...dxc6??", at:6, moves:[
+   ['Nxe5?!',"Il Gambetto Halloween."],
+   ['Nxe5',"Il Nero prende."],
+   ['d4',"Il pedone caccia il cavallo."],
+   ['Nc6',"Il cavallo si ritira."],
+   ['d5',"Lo caccia di nuovo."],
+   ['Bb4!',"Contrattacca e4."],
+   ['dxc6',"Il Bianco prende il cavallo."],
+   ['Nxe4',"Il Nero prende e4."],
+   ['Qd4',"La donna attacca b4, e4 e g7."],
+   ['dxc6??',"Il Nero riprende il pedone, ma lascia due pezzi attaccati."],
+   ['Qxb4',"La donna prende l'alfiere e attacca ancora il cavallo e4: il Bianco ha un pezzo in più."]
+  ]},
+  {n:"Halloween: 6...Nb8? e i pedoni bianchi", at:6, moves:[
+   ['Nxe5?!',"Il Gambetto Halloween."],
+   ['Nxe5',"Il Nero prende."],
+   ['d4',"Il pedone caccia il cavallo."],
+   ['Nc6',"Il cavallo si ritira."],
+   ['d5',"Lo caccia di nuovo."],
+   ['Nb8?',"Ritirata troppo passiva: era meglio 6...Bb4 o 6...Ne5."],
+   ['e5',"Ora tocca all'altro cavallo."],
+   ['Ng8',"Anche lui torna a casa: il Nero ha tutti i pezzi in partenza."],
+   ['d6!',"Il pedone soffoca il Nero: per Stockfish il Bianco è già meglio, nonostante il pezzo in meno."]
+  ]},
+  {n:"Halloween: 8.cxb7? regala il gioco al Nero", at:6, moves:[
+   ['Nxe5?!',"Il Gambetto Halloween."],
+   ['Nxe5',"Il Nero prende."],
+   ['d4',"Il pedone caccia il cavallo."],
+   ['Nc6',"Il cavallo si ritira."],
+   ['d5',"Lo caccia di nuovo."],
+   ['Bb4!',"Contrattacca e4."],
+   ['dxc6',"Il Bianco prende il cavallo."],
+   ['Nxe4',"Il Nero prende e4 e minaccia c3."],
+   ['cxb7?',"Un altro pedone, ma intanto il Nero sviluppa con tempo. Serviva 8.Qd4."],
+   ['Bxb7',"L'alfiere riprende e punta g2: il Nero è meglio."]
+  ]},
+  {n:"Halloween: 7...dxc6? e il pedone in meno", at:6, moves:[
+   ['Nxe5?!',"Il Gambetto Halloween."],
+   ['Nxe5',"Il Nero prende."],
+   ['d4',"Il pedone caccia il cavallo."],
+   ['Nc6',"Il cavallo si ritira."],
+   ['d5',"Lo caccia di nuovo."],
+   ['Bb4!',"Contrattacca e4."],
+   ['dxc6',"Il Bianco prende il cavallo."],
+   ['dxc6?',"Ripresa naturale, ma sbagliata: con 7...Nxe4 il Nero recuperava il pedone."],
+   ['Qxd8+',"Il Bianco cambia le donne."],
+   ['Kxd8',"Il re perde l'arrocco e il Bianco ha un pedone in più: il vantaggio del Nero è sparito."]
+  ]},
+  {n:"Errore tipico: 6...Nxe4??", at:11, moves:[
+   ['Nxe4??',"Il Nero prende e4 invece di riprendere il cavallo c6."],
+   ['Nxd8',"Il cavallo c6 prende la donna!"],
+   ['Nxc3',"Il Nero prova a complicare."],
+   ['Qd4',"La donna attacca l'alfiere b4, il cavallo c3 e g7: il Bianco ha un enorme vantaggio."]
   ]}
  ]},
 {id:'alekhine', n:"Difesa Alekhine", cat:'1.e4, altre', g:0, game:null,
@@ -1703,6 +1975,10 @@ window.LESSONS = [
    ['g6',"Fianchetto."],
    ['Be3',"Sviluppo."],
    ['Bg7',"L'alfiere sulla diagonale lunga: posizione equilibrata."]
+  ]},
+  {n:"Errore tipico: 8...dxe5??", at:15, moves:[
+   ['dxe5??',"Il Nero prende e5, ma l'alfiere g4 è attaccato dal pedone h3."],
+   ['hxg4',"Il pedone prende l'alfiere: un pezzo in più. Giusto ritirare l'alfiere: 8...Bh5 o 8...Bf5."]
   ]}
  ]}
 ];
