@@ -50,22 +50,23 @@ const SF = (() => {
   const ready = fetch('stockfish.js').then(r => r.text()).then(src => new Promise((res, rej) => {
     w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     const t = setTimeout(() => rej(new Error('timeout')), 30000);
-    w.onmessage = e => { const l = String(e.data); if (l === 'uciok') { clearTimeout(t); w.postMessage('setoption name Hash value 16'); res(true); } else if (handler) handler(l); };
+    w.onmessage = e => { const l = String(e.data); if (l === 'uciok') { clearTimeout(t); w.postMessage('setoption name Hash value 16'); /* senza Contempt: altrimenti chi muove riceve punti in più e ogni mossa sembra peggiore */ w.postMessage('setoption name Contempt value 0'); res(true); } else if (handler) handler(l); };
     w.onerror = err => { clearTimeout(t); rej(err); };
     w.postMessage('uci');
   })).catch(() => false);
   function run(fen, ms, skill = 20) {
     const job = chain.then(() => ready).then(ok => ok ? new Promise(res => {
-      let score = 0, pv = [];
+      let score = 0, pv = []; const ds = []; // ds[d] = punteggio alla profondità d
       const to = setTimeout(() => { handler = null; w.postMessage('stop'); res(null); }, ms + 10000);
       handler = l => {
         if (l.startsWith('info ') && l.includes(' pv ') && (!l.includes(' multipv ') || l.includes(' multipv 1 '))) {
           const m = l.match(/ score (cp|mate) (-?\d+)/);
           if (m) score = m[1] === 'cp' ? +m[2] : Math.sign(+m[2] || -1) * (10000 - Math.abs(+m[2]) * 10);
+          const dp = l.match(/ depth (\d+)/); if (m && dp && !/(lower|upper)bound/.test(l)) ds[+dp[1]] = score;
           pv = l.split(' pv ')[1].trim().split(/\s+/);
         } else if (l.startsWith('bestmove')) {
           clearTimeout(to); handler = null; const b = l.split(/\s+/)[1];
-          res(b && b !== '(none)' ? { best: b, score, pv } : null);
+          res(b && b !== '(none)' ? { best: b, score, pv, ds } : null);
         }
       };
       w.postMessage('setoption name Skill Level value ' + skill);
@@ -142,7 +143,7 @@ function Home() {
   title('Chess Openings');
   const tabs = el('div', { class: 'tabs' });
   const body = el('div');
-  for (const [k, n] of [['aperture', T('Aperture', 'Openings')], ['gioca', T('Gioca', 'Play')], ['storiche', T('Partite', 'Games')]]) tabs.append(el('button', { class: homeTab === k ? 'on' : '', text: n, on: { click: () => { homeTab = k; show(); } } }));
+  for (const [k, n] of [['aperture', T('Aperture', 'Openings')], ['gioca', T('Gioca', 'Play')], ['storiche', T('Partite', 'Games')], ['valuta', T('Valuta una partita', 'Review a game')]]) tabs.append(el('button', { class: homeTab === k ? 'on' : '', text: n, on: { click: () => { homeTab = k; show(); } } }));
   $('#main').append(tabs, body);
   if (homeTab === 'aperture') {
     const q = el('input', { type: 'search', class: 'search', placeholder: T('Cerca aperture, varianti, trappole, mosse…', 'Search openings, lines, traps, moves…'), 'aria-label': T('Cerca', 'Search') });
@@ -191,7 +192,8 @@ function Home() {
       el('p', { class: 'mute', text: T("Ogni tua mossa viene giudicata dal motore: vedi subito se è buona, cosa era meglio e perché. L'app ti dice anche in che apertura sei.", 'The engine judges every move you make: you see at once whether it is good, what was better and why. The app also tells you which opening you are in.') }),
       el('div', { class: 'row eq' }, col, lev),
       el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'pri', text: T('Inizia', 'Start'), style: 'flex:1', on: { click: () => { DB.set.color = col.value; DB.set.level = lev.value; persist(); go(Play, { color: col.value }); } } }))));
-  } else {
+  } else if (homeTab === 'valuta') reviewTab(body);
+  else {
     GAMES.forEach((G, i) => body.append(el('button', { class: 'card lsn c' + (i % 4), on: { click: () => go(Historic, G.id) } }, el('b', { text: G.t }), el('small', { text: `${G.p} · ${G.y}` }))));
   }
 }
@@ -333,7 +335,9 @@ function threats(fen, by) {
   }
   return out;
 }
-function whyTxt(fen, uci, a) {
+// neutral: parla di chi muove senza "tuo" (partite da valutare)
+function whyTxt(fen, uci, a, neutral) {
+  const MINE = neutral ? PN : MY;
   const g = mkGame(fen); if (!g) return '';
   const side = g.turn(), opp = side === 'w' ? 'b' : 'w', inCheck = g.in_check();
   const bm = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' }); if (!bm) return '';
@@ -348,7 +352,7 @@ function whyTxt(fen, uci, a) {
     const before = threats(fen, opp).sort((x, y) => VAL[y.captured] - VAL[x.captured]);
     const after = threats(fenA, opp);
     const saved = before.find(t => t.to === bm.from ? !after.some(u => u.to === bm.to) : !after.some(u => u.to === t.to));
-    if (saved) r.push(saved.to === bm.from ? T(`Sposta ${MY[saved.captured]} da ${saved.to}, che era attaccato.`, `It moves ${MY[saved.captured]} away from ${saved.to}, where it was under attack.`) : T(`Difende ${MY[saved.captured]} in ${saved.to}, che era attaccato.`, `It defends ${MY[saved.captured]} on ${saved.to}, which was under attack.`));
+    if (saved) r.push(saved.to === bm.from ? T(`Sposta ${MINE[saved.captured]} da ${saved.to}, che era attaccato.`, `It moves ${MINE[saved.captured]} away from ${saved.to}, where it was under attack.`) : T(`Difende ${MINE[saved.captured]} in ${saved.to}, che era attaccato.`, `It defends ${MINE[saved.captured]} on ${saved.to}, which was under attack.`));
   }
   // nuove minacce create
   {
@@ -372,7 +376,7 @@ function whyTxt(fen, uci, a) {
   }
   const net = matDiff(h, side) - d0;
   if (bm.captured && net <= 0 && net > -1) r.push(T(`Prende ${PN[bm.captured]}: dopo il seguito il materiale resta pari, è un cambio.`, `It takes ${PN[bm.captured]}: after the follow-up material stays level, it is a trade.`));
-  else if (net >= 1) r.push(T(`Alla fine del seguito vinci materiale: +${net} (pedone = 1).`, `At the end of the line you win material: +${net} (pawn = 1).`));
+  else if (net >= 1) r.push(neutral ? T(`Alla fine del seguito guadagna materiale: +${net} (pedone = 1).`, `At the end of the line it wins material: +${net} (pawn = 1).`) : T(`Alla fine del seguito vinci materiale: +${net} (pedone = 1).`, `At the end of the line you win material: +${net} (pawn = 1).`));
   else if (net <= -1 && k >= 4) r.push(T(`Sacrifica ${-net === 1 ? 'un pedone' : -net + ' punti di materiale'} per l'iniziativa: il motore la preferisce lo stesso.`, `It gives up ${-net === 1 ? 'a pawn' : -net + ' points of material'} for the initiative: the engine still prefers it.`));
   // principi d'apertura
   const mv = +fen.split(' ')[5];

@@ -1,0 +1,1 @@
+New “Review a game” tab: replay your games moving White and Black, or paste the PGN. Stockfish judges every move, the app recognises opening and defence and tells you which move kept you in the line. Saved games and final summary. More accurate engine verdicts across the app.

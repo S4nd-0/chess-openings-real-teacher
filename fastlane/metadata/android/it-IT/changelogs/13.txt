@@ -1,0 +1,1 @@
+Nuova scheda «Valuta una partita»: rigioca le tue partite muovendo Bianco e Nero, o incolla il PGN. Stockfish giudica ogni mossa, l'app riconosce apertura e difesa e ti dice quale mossa serviva per restare nella linea. Partite salvate e riepilogo finale. Giudizi del motore più precisi in tutta l'app.

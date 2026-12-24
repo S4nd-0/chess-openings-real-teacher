@@ -20,6 +20,7 @@ button.pri{background:var(--grad);border:0;color:#fff;font-weight:800;box-shadow
 button:active{filter:brightness(1.2);transform:scale(.98)}
 select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:8px 10px}
 .tabs{display:flex;gap:6px;margin:4px 0 12px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.tabs button{flex:1;padding:8px 4px;border:0;background:none;color:var(--mute);font-weight:700}
+.tabs button{font-size:15px;line-height:1.15}
 .tabs button.on{background:var(--grad);color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.eq>*{flex:1}
@@ -77,6 +78,19 @@ select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid v
 .mini{display:grid;grid-template-columns:1fr 1fr;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden}
 .mini .sq{aspect-ratio:1}
 html.k0{--acc:var(--c0);--acc2:#ff9a3c;--grad:linear-gradient(135deg,#ff8a4c,#ff9a3c)}html.k1{--acc:var(--c1);--acc2:var(--c1b)}html.k2{--acc:var(--c2);--acc2:var(--c2b)}html.k3{--acc:var(--c3);--acc2:var(--c3b)}
+.coach .t{white-space:pre-line}
+.st span:first-child{flex:1;padding-right:10px;font-size:15px;line-height:1.3}
+.acts{margin-top:10px}.acts button{font-size:15px;padding:8px 4px}button:disabled{opacity:.45}
+.mvs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-height:172px;overflow-y:auto;margin:10px 0}
+.mvs .no{color:var(--mute);font-size:14px;margin-left:4px}
+.mv{min-height:38px;padding:4px 9px;border-radius:10px;font-size:15px;background:var(--panel2);font-weight:700}
+.mv.on{outline:2px solid var(--ink);outline-offset:-2px}
+.m-best{color:var(--best)}.m-good{color:var(--good)}.m-warn{color:var(--warn)}.m-bad{color:var(--bad)}
+.kv{margin:6px 0;line-height:1.3}.kv span{display:block;font-size:14px}
+.tb{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:4px 8px;font-weight:700}.tb>:not(:nth-child(3n+1)){text-align:center}
+.jump{display:block;width:100%;text-align:left;margin-top:6px;background:var(--panel2)}.jump b{display:block}.jump small{color:var(--mute);font-size:14px;white-space:pre-line}
+.grow{display:flex;gap:8px;margin-bottom:8px}.grow .lsn{margin:0;flex:1}.del{color:var(--mute);flex:none;font-size:14px}
+.pgn{font:15px/1.4 monospace;resize:vertical}.err{color:var(--bad)}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .shake{animation:sh .35s}
 </style>
@@ -88,6 +102,8 @@ html.k0{--acc:var(--c0);--acc2:#ff9a3c;--grad:linear-gradient(135deg,#ff8a4c,#ff
 <script src="lessons.js"></script>
 <script src="content-en.js"></script>
 <script src="i18n.js"></script>
+<script src="book.js"></script>
+<script src="review.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

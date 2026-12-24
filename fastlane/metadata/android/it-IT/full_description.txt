@@ -16,6 +16,7 @@ Chess Openings ti insegna le aperture e i gambetti più importanti, una mossa al
 <b>E inoltre</b>
 <ul>
 <li>Partite contro Stockfish con il giudizio su ogni mossa.</li>
+<li>Valuta una partita: rigioca le tue partite o incolla il PGN; ogni mossa è giudicata, con il nome di apertura e difesa e la correzione degli errori in apertura.</li>
 <li>Partite storiche famose che mostrano ogni apertura in azione.</li>
 <li>Italiano e inglese.</li>
 <li>Funziona completamente offline: nessun permesso internet, niente pubblicità, nessun tracciamento.</li>
