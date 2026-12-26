@@ -728,3 +728,4 @@ function Settings() {
 
 Backup.sync();
 go(LANG ? Home : LangPick);
+openShared();

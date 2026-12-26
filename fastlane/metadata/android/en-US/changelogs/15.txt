@@ -1,0 +1,1 @@
+- Share a game from chess.com or lichess straight to Chess Openings: choose the PGN (“Export PGN” on chess.com) and the app opens it in “Review a game”

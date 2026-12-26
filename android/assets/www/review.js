@@ -91,16 +91,38 @@ function readPgn(src) {
   const nm = x => x && !/^\?*$/.test(x) ? x : '';
   return { moves, white: nm(H.White), black: nm(H.Black), res: nm(H.Result) === '*' ? '' : nm(H.Result) };
 }
-function PastePgn() {
+function PastePgn(txt = '', msg = '') {
   title(T('Incolla PGN', 'Paste PGN'));
   const ta = el('textarea', { class: 'search pgn', rows: 9, spellcheck: 'false', autocapitalize: 'off', placeholder: '1. e4 e5 2. Nf3 Nc6 3. Bc4 …', 'aria-label': 'PGN' });
-  const err = el('p', { class: 'mute err' });
+  ta.value = txt;
+  const err = el('p', { class: 'mute err', text: msg });
   const ok = el('button', { class: 'pri', style: 'width:100%', text: T('Valuta la partita', 'Review the game'), on: { click: () => {
     const r = readPgn(ta.value); if (r.err) { err.textContent = r.err; return; }
     const g = newGame(r); Games.put(g); stack.pop(); go(Review, g.id);
   } } });
-  $('#main').append(el('p', { class: 'mute', text: T('Copia il PGN della partita, tieni premuto nel riquadro e scegli «Incolla».', 'Copy the PGN of the game, press and hold in the box and choose “Paste”.') }), ta, err, ok);
+  $('#main').append(el('p', { class: 'mute', text: T('Copia il PGN della partita, tieni premuto nel riquadro e scegli «Incolla». Oppure, da chess.com o lichess, condividi il PGN e scegli Chess Openings.', 'Copy the PGN of the game, press and hold in the box and choose “Paste”. Or share the PGN from chess.com or lichess and choose Chess Openings.') }), ta, err, ok);
 }
+
+/* ---------- PGN condiviso da un'altra app (chess.com, lichess...) ---------- */
+function openShared() {
+  if (!LANG || !window.AndroidApp) return; // al primo avvio si sceglie prima la lingua: il testo resta in attesa
+  const txt = AndroidApp.takeShared(); if (txt == null) return;
+  const d = $('dialog'); if (d) d.remove();
+  stack.length = 1; homeTab = 'valuta';
+  if ((txt.match(/\[\s*Event\s+"/g) || []).length > 1) return go(PastePgn, '', T('Il file contiene più partite: condividine una alla volta.', 'The file contains several games: share one at a time.'));
+  const r = readPgn(txt);
+  if (r.err) {
+    if (!txt.trim()) return go(PastePgn, '', T('Non riesco a leggere il testo condiviso. Copia il PGN e incollalo qui.', 'I cannot read the shared text. Copy the PGN and paste it here.'));
+    // «Share Game» manda solo un link: senza internet le mosse non si possono scaricare
+    if (/https?:\/\//.test(txt) && !/\[\s*\w+\s+"/.test(txt)) return go(PastePgn, '', T("È arrivato solo il link della partita e l'app non usa internet. Su chess.com scegli «Export PGN» invece di «Share Game».", 'Only the link to the game arrived, and this app does not use the internet. On chess.com choose “Export PGN” instead of “Share Game”.'));
+    return go(PastePgn, txt, r.err);
+  }
+  // già salvata: si riapre quella
+  const same = Games.list().find(g => g.moves.join(' ') === r.moves.join(' ') && (g.white || '') === r.white && (g.black || '') === r.black);
+  const g = same || newGame(r); if (!same) Games.put(g);
+  go(Review, g.id);
+}
+window.onShared = openShared;
 
 /* ---------- scheda nella home ---------- */
 const gameTitle = g => g.white || g.black ? `${g.white || '?'} – ${g.black || '?'}` : T('Partita del ', 'Game of ') + new Date(g.date).toLocaleDateString(EN() ? 'en-GB' : 'it-IT');

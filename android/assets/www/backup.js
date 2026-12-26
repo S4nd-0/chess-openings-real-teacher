@@ -1,7 +1,7 @@
 'use strict';
 /* Backup: esporta e ripristina tutti i dati in un file .json, a mano o in automatico (parte Android in Backup.java). */
 const Backup = (() => {
-  const A = window.AndroidBackup, KEYS = ['aperture.v1', 'valuta.v1', 'lang'], FORMAT = 'chess-openings-backup', VERSION = 1;
+  const A = window.AndroidApp, KEYS = ['aperture.v1', 'valuta.v1', 'lang'], FORMAT = 'chess-openings-backup', VERSION = 1;
   let timer = null;
   const read = k => { const s = localStorage.getItem(k); return k === 'lang' ? s : JSON.parse(s); };
   // copia dei dati per la parte Android: il backup automatico gira ad app chiusa e non può leggere il localStorage

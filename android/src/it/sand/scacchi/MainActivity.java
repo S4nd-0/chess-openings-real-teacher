@@ -57,9 +57,11 @@ public class MainActivity extends Activity {
                 return !HOST.equals(r.getUrl().getHost());
             }
         });
-        web.addJavascriptInterface(new Bridge(), "AndroidBackup"); // la pagina carica solo file dell'app (vedi sopra)
+        web.addJavascriptInterface(new Bridge(), "AndroidApp"); // la pagina carica solo file dell'app (vedi sopra)
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
+        // non rileggere la condivisione se l'app viene riaperta dalle recenti
+        if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) receive(getIntent());
     }
 
     private static String mime(String p) {
@@ -87,6 +89,31 @@ public class MainActivity extends Activity {
         tell("refresh");
     }
 
+    /* ---------- PGN condiviso da un'altra app ---------- */
+    private static final int MAX_SHARED = 1 << 20;
+    private volatile String shared;
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        receive(i);
+    }
+
+    private void receive(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        CharSequence text = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        Uri file = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        new Thread(() -> {
+            String s = "";
+            // solo content://, così nessuno può farci leggere i file privati dell'app
+            if (file != null && "content".equals(file.getScheme())) try { s = read(file, MAX_SHARED); } catch (Exception ignored) { }
+            if (s.isEmpty() && text != null && text.length() <= MAX_SHARED) s = text.toString();
+            shared = s;
+            runOnUiThread(() -> web.evaluateJavascript("window.onShared && window.onShared()", null)); // se la pagina non è pronta, lo chiede lei all'avvio
+        }).start();
+    }
+
     /* ---------- backup ---------- */
     private static final int FOLDER = 1, EXPORT = 2, IMPORT = 3, MAX_IMPORT = 50 << 20;
     private volatile String imported;
@@ -100,8 +127,10 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> { try { startActivityForResult(i, code); } catch (ActivityNotFoundException e) { tell("error"); } });
     }
 
-    /** Metodi chiamati dalla pagina (backup.js). */
+    /** Metodi chiamati dalla pagina (backup.js, review.js). */
     private class Bridge {
+        /** Testo condiviso da un'altra app: null se non c'è, vuoto se non si riesce a leggere. */
+        @JavascriptInterface public String takeShared() { String s = shared; shared = null; return s; }
         @JavascriptInterface public boolean sync(String json) {
             try { Backup.sync(MainActivity.this, json); return true; } catch (IOException e) { return false; }
         }
@@ -145,17 +174,17 @@ public class MainActivity extends Activity {
         } else new Thread(() -> {
             try {
                 if (code == EXPORT) { Backup.write(this, u); tell("exported"); }
-                else { imported = read(u); tell("import"); }
+                else { imported = read(u, MAX_IMPORT); tell("import"); }
             } catch (Exception e) { tell("error"); }
         }).start();
     }
 
-    private String read(Uri u) throws IOException {
+    private String read(Uri u, int max) throws IOException {
         try (InputStream in = getContentResolver().openInputStream(u)) {
             if (in == null) throw new IOException("no stream");
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[65536];
-            for (int n; (n = in.read(b)) > 0;) { o.write(b, 0, n); if (o.size() > MAX_IMPORT) return ""; }
+            for (int n; (n = in.read(b)) > 0;) { o.write(b, 0, n); if (o.size() > max) return ""; }
             return new String(o.toByteArray(), StandardCharsets.UTF_8);
         }
     }

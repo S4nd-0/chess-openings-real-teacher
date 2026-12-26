@@ -1,0 +1,1 @@
+- Condividi una partita da chess.com o lichess direttamente a Chess Openings: scegli il PGN (su chess.com «Export PGN») e l'app la apre in «Valuta una partita»
