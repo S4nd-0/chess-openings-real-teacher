@@ -124,13 +124,34 @@ function openShared() {
 }
 window.onShared = openShared;
 
+// come mandare una partita all'app; nomi dei menu dalla guida di chess.com e dal codice dell'app lichess
+function ShareHelp() {
+  title(T('Condividi una partita', 'Share a game'));
+  const card = (name, ...steps) => el('div', { class: 'card' }, el('p', { class: 'big', text: name }), el('ol', { class: 'steps' }, ...steps.map(s => el('li', { text: s }))));
+  const last = T('Nell\'elenco delle app scegli Chess Openings.', 'In the list of apps choose Chess Openings.');
+  $('#main').append(
+    el('p', { class: 'mute', text: T('Manda qui una partita finita senza copiare niente: si apre già caricata e Stockfish la valuta da solo.', 'Send a finished game here without copying anything: it opens already loaded and Stockfish reviews it by itself.') }),
+    card('chess.com',
+      T('Apri la partita finita.', 'Open the finished game.'),
+      T('Tocca «Altro» (More), in basso a sinistra.', 'Tap “More”, at the bottom left.'),
+      T('Scegli «Export PGN». Non «Share Game»: manda solo il link.', 'Choose “Export PGN”. Not “Share Game”: it only sends the link.'), last),
+    card('lichess',
+      T("Nell'elenco delle tue partite tieni premuta la partita.", 'In the list of your games, press and hold the game.'),
+      T('Scegli «PGN: Scarica PGN senza annotazioni». Non «Condividi URL della partita»: manda solo il link.', 'Choose “PGN: Download raw”. Not “Share game URL”: it only sends the link.'), last),
+    el('div', { class: 'card' }, el('p', { class: 'big', text: T('Non vedi Chess Openings?', "Can't see Chess Openings?") }),
+      el('p', { style: 'margin:6px 0 10px', text: T("Scorri l'elenco delle app fino in fondo. Se non c'è, scegli «Copia» e incolla il PGN qui.", 'Scroll to the end of the list of apps. If it is not there, choose “Copy” and paste the PGN here.') }),
+      el('button', { style: 'width:100%', text: T('Incolla PGN', 'Paste PGN'), on: { click: () => go(PastePgn) } })),
+    el('p', { class: 'mute', text: T("I nomi dei menu possono cambiare con la lingua e la versione dell'app.", 'Menu names may change with the language and version of the app.') }));
+}
+
 /* ---------- scheda nella home ---------- */
 const gameTitle = g => g.white || g.black ? `${g.white || '?'} – ${g.black || '?'}` : T('Partita del ', 'Game of ') + new Date(g.date).toLocaleDateString(EN() ? 'en-GB' : 'it-IT');
 function reviewTab(body) {
   body.append(el('div', { class: 'card' },
     el('p', { class: 'big', text: T('Valuta una partita', 'Review a game') }),
     el('p', { class: 'mute', text: T("Rigioca una tua partita muovendo sia il Bianco sia il Nero: Stockfish giudica ogni mossa, l'app riconosce apertura e difesa e ti dice dove sei uscito dalla teoria.", 'Replay one of your games moving both White and Black: Stockfish judges every move, the app recognises opening and defence and tells you where you left theory.') }),
-    el('div', { class: 'row eq' }, el('button', { class: 'pri', text: T('Nuova partita', 'New game'), on: { click: () => go(Review, null) } }), el('button', { text: T('Incolla PGN', 'Paste PGN'), on: { click: () => go(PastePgn) } }))));
+    el('div', { class: 'row eq' }, el('button', { class: 'pri', text: T('Nuova partita', 'New game'), on: { click: () => go(Review, null) } }), el('button', { text: T('Incolla PGN', 'Paste PGN'), on: { click: () => go(PastePgn) } })),
+    el('button', { style: 'width:100%;margin-top:8px', text: T('Scopri come condividere una partita da chess.com o lichess', 'How to share a game from chess.com or lichess'), on: { click: () => go(ShareHelp) } })));
   const list = Games.list();
   if (list.length) body.append(el('p', { class: 'cat', text: T('Le tue partite', 'Your games') }));
   list.forEach((g, i) => {

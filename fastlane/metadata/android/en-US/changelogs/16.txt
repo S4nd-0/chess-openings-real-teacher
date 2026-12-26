@@ -1,0 +1,1 @@
+- “Review a game”: new page with step-by-step instructions to share a game from chess.com or lichess
