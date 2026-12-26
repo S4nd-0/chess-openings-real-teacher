@@ -40,7 +40,7 @@ const BOARDS = [['verde', 'Verde', 'Green'], ['legno', 'Legno', 'Wood'], ['blu',
 const PIECESETS = [['cburnett', 'Classico', 'Classic'], ['merida', 'Merida', 'Merida'], ['chessnut', 'Chessnut', 'Chessnut'], ['fantasy', 'Fantasy', 'Fantasy'], ['celtic', 'Celtic', 'Celtic'], ['spatial', 'Spatial', 'Spatial'], ['mpchess', 'MPChess', 'MPChess'], ['rhosgfx', 'Pixel', 'Pixel']];
 const applyTheme = () => { document.body.className = `ps-${DB.set.pieces || 'cburnett'} bt-${DB.set.board || 'verde'}`; };
 applyTheme();
-const persist = () => { try { localStorage.setItem('aperture.v1', JSON.stringify(DB)); } catch (e) {} };
+const persist = () => { try { localStorage.setItem('aperture.v1', JSON.stringify(DB)); Backup.touch(); } catch (e) {} };
 const stat = (id, side, i) => (((DB.prog[id] = DB.prog[id] || {})[side] = DB.prog[id][side] || {})[i] = DB.prog[id][side][i] || { s: 0, e: 0, n: 0 });
 const mastery = (L, side) => { const ls = linesFor(L, side); if (!ls.length) return null; return ls.filter(ln => ((DB.prog[L.id] || {})[side] || {})[ln.i]?.s >= 2).length / ls.length; };
 
@@ -131,7 +131,7 @@ function show() {
   $('#back').hidden = stack.length < 2; $('#gear').hidden = screen !== Home;
   cleanup = screen(...args) || null;
 }
-window.appBack = () => { if (stack.length < 2) return false; stack.pop(); show(); return true; };
+window.appBack = () => { const d = $('dialog'); if (d) { d.remove(); return true; } if (stack.length < 2) return false; stack.pop(); show(); return true; };
 $('#back').onclick = () => window.appBack();
 $('#back').setAttribute('aria-label', T('Indietro', 'Back'));
 $('#gear').onclick = () => go(Settings);
@@ -719,10 +719,12 @@ function Settings() {
   const pick = (key, val) => { DB.set[key] = val; persist(); applyTheme(); show(); };
   $('#main').append(
     el('div', { class: 'card' }, el('p', { class: 'big', text: T('Lingua', 'Language') }), langButtons()),
+    Backup.on ? el('div', { class: 'card grp' }, setRow('backup', 'Backup', T("Esporta e ripristina i dati dell'app", 'Export and restore app data'), () => go(BackupScreen))) : '',
     el('div', { class: 'card' }, el('p', { class: 'big', text: T('Scacchiera', 'Board') }),
       el('div', { class: 'opts' }, ...BOARDS.map(([id, it, en]) => el('button', { class: 'opt' + (id === bd ? ' on' : ''), on: { click: () => pick('board', id) } }, mini(id, ps), el('span', { text: T(it, en) }))))),
     el('div', { class: 'card' }, el('p', { class: 'big', text: T('Pezzi', 'Pieces') }),
       el('div', { class: 'opts' }, ...PIECESETS.map(([id, it, en]) => el('button', { class: 'opt' + (id === ps ? ' on' : ''), on: { click: () => pick('pieces', id) } }, mini(bd, id), el('span', { text: T(it, en) }))))));
 }
 
+Backup.sync();
 go(LANG ? Home : LangPick);

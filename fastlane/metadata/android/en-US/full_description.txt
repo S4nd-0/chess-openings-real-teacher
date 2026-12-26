@@ -18,6 +18,7 @@ Chess Openings teaches you the most important chess openings and gambits, one mo
 <li>Play against Stockfish with move-by-move feedback.</li>
 <li>Review a game: replay your own games or paste the PGN; every move is judged, opening and defence are named and opening slips corrected.</li>
 <li>Famous historical games that show each opening in action.</li>
+<li>Backup of all your data to a .json file, manually or automatically in a folder you choose.</li>
 <li>English and Italian.</li>
 <li>Works fully offline: no internet permission, no ads, no tracking.</li>
 </ul>

@@ -1,16 +1,25 @@
 package it.sand.scacchi;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** WebView a schermo intero: l'app vera è in assets/www, servita come https://app.local/. */
 public class MainActivity extends Activity {
@@ -48,6 +57,7 @@ public class MainActivity extends Activity {
                 return !HOST.equals(r.getUrl().getHost());
             }
         });
+        web.addJavascriptInterface(new Bridge(), "AndroidBackup"); // la pagina carica solo file dell'app (vedi sopra)
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
     }
@@ -68,5 +78,85 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.appBack ? String(window.appBack()) : 'false'", v -> {
             if (!"\"true\"".equals(v)) finish();
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Backup.ensure(this);
+        tell("refresh");
+    }
+
+    /* ---------- backup ---------- */
+    private static final int FOLDER = 1, EXPORT = 2, IMPORT = 3, MAX_IMPORT = 50 << 20;
+    private volatile String imported;
+
+    /** Avvisa la pagina: window.onBackup(evento). */
+    private void tell(String event) {
+        runOnUiThread(() -> web.evaluateJavascript("window.onBackup && window.onBackup('" + event + "')", null));
+    }
+
+    private void pick(Intent i, int code) {
+        runOnUiThread(() -> { try { startActivityForResult(i, code); } catch (ActivityNotFoundException e) { tell("error"); } });
+    }
+
+    /** Metodi chiamati dalla pagina (backup.js). */
+    private class Bridge {
+        @JavascriptInterface public boolean sync(String json) {
+            try { Backup.sync(MainActivity.this, json); return true; } catch (IOException e) { return false; }
+        }
+        @JavascriptInterface public String state() {
+            MainActivity a = MainActivity.this;
+            Backup.dropLostFolder(a);
+            try {
+                return new JSONObject().put("frequency", Backup.frequency(a)).put("keep", Backup.keep(a)).put("folder", Backup.folderName(a))
+                    .put("next", Backup.next(a)).put("failed", Backup.failed(a)).toString();
+            } catch (JSONException e) { return "{}"; }
+        }
+        @JavascriptInterface public void setFrequency(int days) { Backup.setFrequency(MainActivity.this, days); }
+        @JavascriptInterface public void setKeep(int n) {
+            Backup.prefs(MainActivity.this).edit().putInt("keep", n).commit();
+            if (Backup.frequency(MainActivity.this) > 0) new Thread(() -> Backup.cleanup(MainActivity.this)).start();
+        }
+        @JavascriptInterface public void pickFolder() {
+            pick(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), FOLDER);
+        }
+        @JavascriptInterface public void exportNow() {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, Backup.fileName());
+            Uri f = Backup.folder(MainActivity.this);
+            if (f != null) i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUriUsingTree(f, DocumentsContract.getTreeDocumentId(f)));
+            pick(i, EXPORT);
+        }
+        // molti gestori di file non riconoscono il tipo dei .json: si mostrano tutti e si controlla il contenuto
+        @JavascriptInterface public void pickImport() { pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT); }
+        @JavascriptInterface public String takeImport() { String s = imported; imported = null; return s; }
+        @JavascriptInterface public void toast(String s) { runOnUiThread(() -> Toast.makeText(MainActivity.this, s, Toast.LENGTH_LONG).show()); }
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        if (u == null) { tell("cancel"); return; }
+        if (code == FOLDER) {
+            boolean ok = Backup.setFolder(this, u);
+            if (ok) Backup.ensure(this);
+            tell(ok ? "folder" : "error");
+        } else new Thread(() -> {
+            try {
+                if (code == EXPORT) { Backup.write(this, u); tell("exported"); }
+                else { imported = read(u); tell("import"); }
+            } catch (Exception e) { tell("error"); }
+        }).start();
+    }
+
+    private String read(Uri u) throws IOException {
+        try (InputStream in = getContentResolver().openInputStream(u)) {
+            if (in == null) throw new IOException("no stream");
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] b = new byte[65536];
+            for (int n; (n = in.read(b)) > 0;) { o.write(b, 0, n); if (o.size() > MAX_IMPORT) return ""; }
+            return new String(o.toByteArray(), StandardCharsets.UTF_8);
+        }
     }
 }

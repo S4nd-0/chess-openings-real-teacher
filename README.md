@@ -8,6 +8,7 @@ App Android per imparare aperture e gambetti, passo passo — in italiano e ingl
 - Play from any position against Stockfish, with move-by-move judgement.
 - Review your own games: move both sides or paste a PGN; every move is judged, opening and defence are named and opening slips corrected.
 - Historic games illustrating each opening.
+- Backup: export and restore all your data as a .json file, manually or automatically in a folder you choose.
 - Fully offline: no internet permission, no ads, no trackers.
 
 ## Build

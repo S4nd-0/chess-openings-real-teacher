@@ -1,3 +1,4 @@
 - «Allenati col Bianco/Nero» ora allena la variante scelta, non la linea principale
 - Se nella variante uno dei due colori sbaglia apposta, l'app ti fa allenare chi lo punisce
 - A fine linea: «Ripeti la variante» o «Altre linee»; tornando alla lezione ritrovi la variante che avevi scelto
+- Nuovo in ⚙: Backup. Esporta e ripristina aperture allenate, partite valutate e impostazioni in un file .json, a mano o in automatico in una cartella a scelta

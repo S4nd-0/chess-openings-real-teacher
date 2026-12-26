@@ -63,7 +63,7 @@ function openingOf(keys) {
 /* ---------- archivio ---------- */
 const Games = (() => {
   let list; try { list = JSON.parse(localStorage.getItem('valuta.v1')) || []; } catch (e) { list = []; }
-  const save = () => { try { localStorage.setItem('valuta.v1', JSON.stringify(list)); return true; } catch (e) { return false; } };
+  const save = () => { try { localStorage.setItem('valuta.v1', JSON.stringify(list)); Backup.touch(); return true; } catch (e) { return false; } };
   return {
     list: () => list, get: id => list.find(g => g.id === id), save,
     put(g) { if (!list.includes(g)) list.unshift(g); return save(); },
