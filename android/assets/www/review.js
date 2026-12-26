@@ -176,7 +176,7 @@ function Review(id) {
   const push = (list, mv) => { const c = new Chess(list[list.length - 1].fen), m = c.move(mv); if (m) list.push(mkPos(c.fen(), m)); return m; };
   G.moves.forEach(s => push(P, s));
   (G.ev || []).forEach((e, k) => { if (e && P[k] && !P[k].e) P[k].e = { b: e[0], s: e[1], pv: e[2].split(' ').filter(Boolean), q: e[3], d: e[4] || [] }; });
-  let ply = 0, flip = !!G.flip, orig = null, peek = false, alive = true, running = false, dead = false, full = false, g = null, promo = null;
+  let ply = 0, flip = !!G.flip, orig = null, peek = false, okPos = null, alive = true, running = false, dead = false, full = false, g = null, promo = null;
   // orig = partita vera, tenuta da parte mentre si prova una mossa diversa
 
   const tp = tapper(() => !peek && g, () => g.turn(), () => draw(), onMove);
@@ -187,7 +187,7 @@ function Review(id) {
   const firstB = btn('⏮', nav(() => 0), { 'aria-label': T('Inizio', 'Start') }), prevB = btn('◀', nav(() => ply - 1), { 'aria-label': T('Mossa precedente', 'Previous move') });
   const nextB = btn('▶', nav(() => ply + 1), { class: 'pri', 'aria-label': T('Mossa successiva', 'Next move') }), lastB = btn('⏭', nav(() => P.length - 1), { 'aria-label': T('Ultima mossa', 'Last move') });
   const flipB = btn('⇅', () => { flip = !flip; G.flip = flip; draw(); save(); }, { 'aria-label': T('Gira', 'Flip') });
-  const undoB = btn(T('Annulla mossa', 'Undo move'), undo), rightB = btn(T('Mossa giusta', 'Right move'), () => { peek = !peek; tp.clear(); draw(); });
+  const undoB = btn(T('Annulla mossa', 'Undo move'), undo), rightB = btn(T('Mossa giusta', 'Right move'), () => { peek = !peek; tp.clear(); draw(); work(); });
   const sumB = btn(T('Riepilogo', 'Summary'), () => sum.scrollIntoView({ behavior: 'smooth' }));
   const promoR = el('div', { class: 'row eq', style: 'margin-top:10px' });
   const brR = el('div', { class: 'row eq', style: 'margin-top:10px' }, btn(T('↩ Torna alla partita', '↩ Back to the game'), restore, { class: 'pri' }), btn(T('Correggi da qui', 'Correct from here'), () => { orig = null; draw(); save(); }));
@@ -248,6 +248,8 @@ function Review(id) {
     // un giudizio negativo si mostra solo dopo averlo ricontrollato: prima quello sullo schermo
     const again = i => { const j = i > 0 && judge(i); return j && j.wait ? [P[i - 1], P[i]].find(p => p.e.q < 2) : null; };
     const cur = again(ply); if (cur) return { p: cur, ms: 1800, q: 2 };
+    // «Mossa migliore» aperta su una mossa già buona: fra mosse quasi uguali serve un'analisi più lunga
+    if (peek && ply && P[ply - 1].e.q < 2) return { p: P[ply - 1], ms: 1800, q: 2 };
     const k = P.findIndex(p => !p.e); if (k >= 0) return { p: P[k], ms: 700, q: 1 };
     for (let i = 1; i < P.length; i++) { const p = again(i); if (p) return { p, ms: 1800, q: 2 }; }
     return null;
@@ -321,23 +323,26 @@ function Review(id) {
     if (bg && down) { late = true; return; }
     if (bg && promo) return;
     const p = P[ply], n = P.length - 1, j = ply ? sureJudge(ply) : null, note = ply ? openingNote(ply, j) : null;
-    const best = j && j.loss > 50 ? uciMove(P[ply - 1].fen, P[ply - 1].e.b) : note ? note.move : null;
-    if (!best) peek = false;
+    // better: la mossa è buona, ma il motore ne ha una migliore
+    const better = !!j && !note && !j.best && j.loss > 10 && j.loss <= 50;
+    const best = j && (j.loss > 50 || better) ? uciMove(P[ply - 1].fen, P[ply - 1].e.b) : note ? note.move : null;
+    if (!best) { if (peek && j) okPos = p; peek = false; } // ricontrollata con più tempo: era già la migliore
     if (peek) { g = null; board.draw(new Chess(P[ply - 1].fen), { flip, last: P[ply - 1].m, hint: [best.from, best.to] }); }
     else { g = new Chess(p.fen); board.draw(g, { flip, last: p.m, sel: tp.sel }); }
     const o = Book.ready ? openingOf(P.slice(0, ply + 1).map(x => x.key)) : null;
     stL.textContent = o ? o.full : ''; evL.textContent = p.mate ? '#' : p.e ? evTxt(p.fen.split(' ')[1] === 'w' ? p.e.s : -p.e.s) : dead ? '' : '…';
     firstB.disabled = prevB.disabled = !ply; nextB.disabled = lastB.disabled = ply >= n;
-    undoB.disabled = !ply || ply < n; rightB.disabled = !best; rightB.textContent = peek ? T('Chiudi', 'Close') : T('Mossa giusta', 'Right move'); sumB.disabled = !n;
+    undoB.disabled = !ply || ply < n; rightB.disabled = !best; rightB.textContent = peek ? T('Chiudi', 'Close') : better ? T('Mossa migliore', 'Best move') : T('Mossa giusta', 'Right move'); sumB.disabled = !n;
     brR.hidden = !orig; brR.style.display = orig ? '' : 'none';
     promoR.textContent = ''; promoR.style.display = promo ? '' : 'none';
     if (promo) for (const [t, it, en] of [['q', 'Donna', 'Queen'], ['r', 'Torre', 'Rook'], ['b', 'Alfiere', 'Bishop'], ['n', 'Cavallo', 'Knight']]) promoR.append(btn(T(it, en), () => play({ ...promo, promotion: t })));
-    drawCoach(j, note, best); drawMoves(); drawOpening(); drawSum();
+    drawCoach(j, note, best, better); drawMoves(); drawOpening(); drawSum();
   }
-  function drawCoach(j, note, best) {
+  function drawCoach(j, note, best, better) {
     if (promo) return coach.set(T('Promozione: scegli il pezzo', 'Promotion: choose the piece'));
     if (!ply) return coach.set(P.length > 1 ? T('Partita caricata', 'Game loaded') : T('Muovi il Bianco', 'Move White'), P.length > 1 ? T('Premi ▶ per rivederla mossa per mossa, oppure Riepilogo.', 'Press ▶ to go through it move by move, or Summary.') : T('Poi il Nero, e così via: rigioca la partita come è andata. Con ⇅ giri la scacchiera.', 'Then Black, and so on: replay the game as it went. ⇅ flips the board.'));
     const p = P[ply], a = P[ply - 1], m = p.m, head = moveNo(ply, m.san);
+    if (peek && better) return coach.set(T('Per Stockfish la migliore era ', 'Stockfish prefers ') + moveNo(ply, best.san), T(`${moveNo(ply, m.san)} va bene: la differenza è di circa ${(j.loss / 100).toFixed(1)} pedoni. `, `${moveNo(ply, m.san)} is fine: the difference is about ${(j.loss / 100).toFixed(1)} pawns. `) + whyTxt(a.fen, a.e.b, { score: a.e.s, pv: a.e.pv }, true), 'best', T('Tocca la scacchiera per tornare alla partita.', 'Tap the board to go back to the game.'));
     if (peek) return coach.set(T('Qui serviva ', 'The move here was ') + moveNo(ply, best.san), j && j.loss > 50 ? whyTxt(a.fen, a.e.b, { score: a.e.s, pv: a.e.pv }, true) : note.txt, 'best', T('Tocca la scacchiera per tornare alla partita.', 'Tap the board to go back to the game.'));
     if (!j) return coach.set(head, note ? note.txt : '', '', dead ? T('Motore non disponibile.', 'Engine not available.') : T('Il motore valuta la mossa…', 'The engine is judging the move…'));
     const mine = lesMove(ply), txt = []; let [v, k] = j.v;
@@ -349,6 +354,7 @@ function Review(id) {
       if (j.loss > 120 && p.e.pv[0]) txt.push(punishTxt(p.fen, { score: p.e.s, pv: p.e.pv }, m.color));
     } else if (!txt.length && j.best && !p.mate) txt.push(whyTxt(a.fen, a.e.b, { score: a.e.s, pv: a.e.pv }, true));
     if (note) txt.push(note.txt);
+    if (okPos === p && !best) txt.push(T('Ricontrollata con più tempo: nessuna mossa è migliore di questa.', 'Checked again with more time: no move is better than this one.'));
     const cont = j.loss <= 120 && p.e.pv[0] ? T('Seguito probabile: ', 'Likely continuation: ') + pvSan(p.fen, p.e.pv, 4).join(' ') + '.' : '';
     coach.set(head + ' · ' + v, txt.join('\n'), k, (orig ? T('Prova fuori dalla partita. ', 'Trying a move outside the game. ') : '') + cont);
   }
