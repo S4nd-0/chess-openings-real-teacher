@@ -10,23 +10,25 @@ const Book = (() => {
     pos = new Map();
     for (const r of BOOK_POS.split('\n')) { const [k, n, i] = r.split('|'); pos.set(k, { n: +n, name: i === undefined ? null : BOOK_NAMES[+i] }); }
     const m = new Map();
-    const node = k => m.get(k) || m.set(k, { ids: new Set(), next: new Map() }).get(k);
+    const node = k => m.get(k) || m.set(k, { ids: new Set(), next: new Map(), lines: [] }).get(k);
     for (const L of LESSONS) {
       const fens = [];
-      const walk = (fen, moves, w) => {
+      // li = numero della linea nella lezione (0 = principale), come in ALL
+      const walk = (fen, moves, w, li) => {
         const c = new Chess(fen);
         for (const [s, txt] of moves) {
           if (w > 1) fens.push(c.fen());
           const nd = node(key(c.fen())); nd.ids.add(L.id);
           const san = norm(s), mv = c.move(clean(s)); if (!mv) break;
+          node(key(c.fen())).lines.push({ id: L.id, li });
           const x = nd.next.get(san) || nd.next.set(san, { san: mv.san, piece: mv.piece, from: mv.from, to: mv.to, castle: /[kq]/.test(mv.flags), txt: '', bad: false, ids: new Map() }).get(san);
           x.ids.set(L.id, (x.ids.get(L.id) || 0) + w);
           if (isBad(s)) { if (!x.bad) x.txt = txt || ''; x.bad = true; } else if (!x.txt) x.txt = txt || '';
         }
         node(key(c.fen())).ids.add(L.id);
       };
-      walk(new Chess().fen(), L.main, 5);
-      for (const v of L.vars) walk(fens[v.at] || walkEnd(L), v.moves, 1);
+      walk(new Chess().fen(), L.main, 5, 0);
+      L.vars.forEach((v, i) => walk(fens[v.at] || walkEnd(L), v.moves, 1, i + 1));
       await new Promise(r => setTimeout(r)); // non blocca lo schermo
     }
     les = m;
@@ -35,6 +37,36 @@ const Book = (() => {
   return { key, load: () => job || (job = build()), get ready() { return !!les; }, pos: k => pos && pos.get(k), les: k => les && les.get(k) };
 })();
 const bookName = nm => nm ? (EN() ? nm[1] : nm[2] || nm[1]) : '';
+
+// lezione che tratta un'apertura, dal suo nome inglese nell'elenco (vale la prima che corrisponde)
+const LESSON_OF = [['evans', /^Italian Game: Evans/], ['duecavalli', /^Italian Game: Two Knights/], ['italiana', /^Italian Game/], ['scozzese', /^Scotch/], ['spagnola', /^Ruy Lopez/], ['gre', /^King's Gambit/],
+  ['siciliana', /^Sicilian/], ['francese', /^French/], ['carokann', /^Caro-Kann/], ['scandinava', /^Scandinavian/], ['petrov', /^Petrov/], ['philidor', /^Philidor/], ['londra', /London System/], ['gdonna', /^(Queen's Gambit|Slav Defense|Semi-Slav|Tarrasch Defense)/],
+  ['indianare', /^King's Indian Defense/], ['budapest', /Budapest/], ['viennese', /^Vienna/], ['danese', /^Danish/], ['pirc', /^Pirc/], ['nimzo', /^Nimzo-Indian/], ['grunfeld', /^(Neo-)?Grünfeld/], ['olandese', /^Dutch/], ['benko', /^Benko/],
+  ['inglese', /^English Opening/], ['englund', /^Englund/], ['lettone', /^(Latvian|Elephant)/], ['quattrocavalli', /^(Four Knights|Three Knights|Ponziani)/], ['alekhine', /^Alekhine/], ['bdg', /^Blackmar-Diemer/]];
+const lessonOf = en => (LESSON_OF.find(([, re]) => re.test(en)) || [])[0];
+// linea della lezione che segue la partita più a lungo: { id, li, k: semimosse in comune }
+function lineIn(keys, id) {
+  const has = (k, li) => (Book.les(k)?.lines || []).some(x => x.id === id && x.li === li), n = li => keys.filter(k => has(k, li)).length;
+  for (let k = keys.length - 1; k > 0; k--) {
+    // stessa posizione in più linee: quella con più mosse in comune con la partita
+    const l = (Book.les(keys[k])?.lines || []).filter(x => x.id === id).sort((a, b) => n(b.li) - n(a.li) || a.li - b.li)[0];
+    if (l) return { ...l, k };
+  }
+  return id ? { id, li: 0, k: 0 } : null;
+}
+// dove portano i nomi di apertura, difesa e variante; null = nell'app non c'è una lezione adatta
+function openingLinks(keys, o) {
+  const at = nm => { const id = nm && lessonOf(nm); return id ? lineIn(keys, id) : null; };
+  const named = lessonOf(o.last[1]), lastK = keys.reduce((a, k, i) => Book.pos(k)?.name ? i : a, 0);
+  let line = named ? lineIn(keys, named) : null;
+  // la partita può seguire più a lungo un'altra lezione, per esempio dopo una trasposizione
+  for (let k = keys.length - 1; k >= Math.max(lastK, (line ? line.k : 0) + 1, 1); k--) {
+    const ids = Book.les(keys[k])?.ids; if (!ids || !ids.size) continue;
+    if (ids.size === 1) line = lineIn(keys, [...ids][0]);
+    break;
+  }
+  return { open: at(o.openEn), def: at(o.defEn), line };
+}
 
 // nome dell'apertura (Bianco) e della difesa (Nero) dai nomi incontrati nelle posizioni della partita
 function openingOf(keys) {
@@ -45,19 +77,20 @@ function openingOf(keys) {
   const fam = nm => nm[1].split(':')[0], loc = nm => bookName(nm).split(':')[0];
   const strip = s => s.replace(/ (Accepted|Declined|accettat[oa]|rifiutat[oa])$/, '');
   const open = [...seen].reverse().find(nm => !isDef(fam(nm)));
-  let def = '';
-  if (isDef(fam(last)) || /(Accepted|Declined)$/.test(fam(last))) def = loc(last);
+  let def = '', defEn = '';
+  if (isDef(fam(last)) || /(Accepted|Declined)$/.test(fam(last))) { def = loc(last); defEn = last[1]; }
   else for (const nm of [...seen].reverse()) {
     if (fam(nm) !== fam(last)) break;
     const en = (nm[1].split(': ')[1] || '').split(', '), it = (bookName(nm).split(': ')[1] || '').split(', '), i = en.findIndex(s => DEF.test(s));
-    if (i >= 0) { def = it[i]; break; }
+    if (i >= 0) { def = it[i]; defEn = nm[1]; break; }
   }
   let op = open ? strip(loc(open)) : '';
   const f1 = open && { "King's Pawn Game": '1.e4', "Queen's Pawn Game": '1.d4' }[fam(open)]; if (f1) op += ` (${f1})`;
   // nomi che l'elenco mette sotto la famiglia dell'altro colore
-  if (/London System/.test(last[1])) op = T('Sistema Londra', 'London System');
-  if (/Budapest/.test(last[1])) def = T('Gambetto Budapest', 'Budapest Gambit');
-  return { eco: last[0], full: bookName(last), last, open: op, def };
+  let openEn = open ? fam(open) : '';
+  if (/London System/.test(last[1])) { op = T('Sistema Londra', 'London System'); openEn = last[1]; }
+  if (/Budapest/.test(last[1])) { def = T('Gambetto Budapest', 'Budapest Gambit'); defEn = last[1]; }
+  return { eco: last[0], full: bookName(last), last, open: op, def, openEn, defEn };
 }
 
 /* ---------- archivio ---------- */
@@ -163,7 +196,7 @@ function reviewTab(body) {
 }
 
 /* ---------- partita da valutare ---------- */
-function Review(id) {
+function Review(id, at = 0, top = 0) {
   const G = (id && Games.get(id)) || newGame();
   title(G.moves.length ? gameTitle(G) : T('Valuta una partita', 'Review a game'));
   // P[k] = posizione dopo k semimosse: { fen, key, m: mossa giocata, end, e: { b: migliore, s: punteggio di chi muove, pv, q: qualità, d: punteggi per profondità } }
@@ -176,7 +209,7 @@ function Review(id) {
   const push = (list, mv) => { const c = new Chess(list[list.length - 1].fen), m = c.move(mv); if (m) list.push(mkPos(c.fen(), m)); return m; };
   G.moves.forEach(s => push(P, s));
   (G.ev || []).forEach((e, k) => { if (e && P[k] && !P[k].e) P[k].e = { b: e[0], s: e[1], pv: e[2].split(' ').filter(Boolean), q: e[3], d: e[4] || [] }; });
-  let ply = 0, flip = !!G.flip, orig = null, peek = false, okPos = null, alive = true, running = false, dead = false, full = false, g = null, promo = null;
+  let ply = Math.min(at, P.length - 1), flip = !!G.flip, orig = null, peek = false, okPos = null, alive = true, running = false, dead = false, full = false, g = null, promo = null;
   // orig = partita vera, tenuta da parte mentre si prova una mossa diversa
 
   const tp = tapper(() => !peek && g, () => g.turn(), () => draw(), onMove);
@@ -373,7 +406,16 @@ function Review(id) {
     const o = Book.ready ? openingOf(P.map(p => p.key)) : null;
     names.append(el('p', { class: 'big', text: T('Apertura', 'Opening') }));
     if (!o) return names.append(el('p', { class: 'mute', text: T('Il nome compare dopo le prime mosse.', 'The name appears after the first moves.') }));
-    for (const [l, v] of [[T('Apertura (Bianco)', 'Opening (White)'), o.open], [T('Difesa (Nero)', 'Defence (Black)'), o.def], [T('Variante', 'Variation'), `${o.full} · ${o.eco}`]]) if (v) names.append(el('p', { class: 'kv' }, el('span', { class: 'mute', text: l }), el('b', { text: v })));
+    const to = openingLinks(P.map(p => p.key), o), first = P.length > 1 && norm(P[1].m.san);
+    // tornando dalla lezione si ritrova la partita dov'era
+    const leave = (...a) => { stack[stack.length - 1][1] = [G.id, orig ? orig.ply : ply, $('#main').scrollTop]; go(...a); };
+    const lesson = x => x && [T('Lezione: ', 'Lesson: ') + byId(x.id).n + ' · ' + byId(x.id).lines[x.li].n, () => leave(Lesson, x.id, x.li)];
+    const list = first && startWith(first).length ? [T(`Tutte le aperture con 1.${first}`, `All openings with 1.${first}`), () => leave(FirstMove, first)] : null;
+    for (const [l, v, link] of [[T('Apertura (Bianco)', 'Opening (White)'), o.open, lesson(to.open) || list], [T('Difesa (Nero)', 'Defence (Black)'), o.def, lesson(to.def)], [T('Variante', 'Variation'), `${o.full} · ${o.eco}`, lesson(to.line)]]) {
+      if (!v) continue;
+      const kids = [el('small', { text: l }), el('b', { text: v })];
+      names.append(link ? el('button', { class: 'jump golink', on: { click: link[1] } }, el('span', {}, ...kids, el('small', { class: 'to', text: link[0] })), el('i', { text: '›' })) : el('p', { class: 'kv' }, el('span', { class: 'mute', text: l }), kids[1]));
+    }
   }
   function drawSum() {
     sum.textContent = ''; const n = P.length - 1; sum.hidden = !n; if (!n) return;
@@ -396,7 +438,7 @@ function Review(id) {
     if (worst.length) sum.append(el('p', { class: 'cat', text: T('Mosse da rivedere', 'Moves to look at again') }), ...worst.map(({ j, k }) => jump(k, `${moveNo(k, P[k].m.san)} · ${j.v[0]}`, betterTxt({ score: P[k - 1].e.s }, uciMove(P[k - 1].fen, P[k - 1].e.b)))));
     else if (!left) sum.append(el('p', { class: 'mute', text: T('Nessun errore importante.', 'No serious mistakes.') }));
   }
-  draw(); work();
+  draw(); work(); if (top) $('#main').scrollTop = top;
   Book.load().then(() => { if (alive) { draw(true); save(); } });
   return () => { alive = false; if (orig) { P = orig.P; orig = null; } save(); };
 }

@@ -137,6 +137,24 @@ $('#back').setAttribute('aria-label', T('Indietro', 'Back'));
 $('#gear').onclick = () => go(Settings);
 const title = t => { $('#title').textContent = t; };
 
+// scheda di una lezione negli elenchi, con la padronanza
+function lessonCard(L) {
+  const mw = mastery(L, 'w'), mb = mastery(L, 'b'), pct = Math.round(Math.max(mw || 0, mb || 0) * 100);
+  const nm = el('b', { text: L.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
+  const info = (EN() ? `${L.lines.length} line${L.lines.length > 1 ? 's' : ''}` : `${L.lines.length} line${L.lines.length > 1 ? 'e' : 'a'}`) + (mw ? ` · ${WB('w')} ${Math.round(mw * 100)}%` : '') + (mb ? ` · ${WB('b')} ${Math.round(mb * 100)}%` : '');
+  return el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` })));
+}
+// tutte le lezioni che cominciano con questa mossa del Bianco
+const startWith = san => ALL.filter(l => !l.basic && norm(l.lines[0].moves[0][0]) === san);
+function FirstMove(san) {
+  title(T(`Aperture con 1.${san}`, `Openings with 1.${san}`));
+  let cat = '';
+  for (const L of CATS.flatMap(c => startWith(san).filter(l => l.cat === c))) {
+    if (L.cat !== cat) { cat = L.cat; $('#main').append(el('p', { class: 'cat ' + catCls(L), text: cat })); }
+    $('#main').append(lessonCard(L));
+  }
+}
+
 /* ---------- home ---------- */
 let homeTab = 'aperture', homeQ = '';
 function Home() {
@@ -178,10 +196,7 @@ function Home() {
       const cc = 'c' + (Math.max(0, cats.indexOf(L.cat)) % 4);
       if (L.cat !== cat && !L.basic) { cat = L.cat; list.append(el('p', { class: 'cat ' + cc, text: cat })); }
       if (L.basic && cat !== '#basic') { cat = '#basic'; list.append(el('p', { class: 'cat', text: T('Linee base (senza commento mossa per mossa)', 'Basic lines (no move-by-move comments)') })); }
-      const mw = mastery(L, 'w'), mb = mastery(L, 'b'), pct = Math.round(Math.max(mw || 0, mb || 0) * 100);
-      const nm = el('b', { text: L.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
-      const info = (EN() ? `${L.lines.length} line${L.lines.length > 1 ? 's' : ''}` : `${L.lines.length} line${L.lines.length > 1 ? 'e' : 'a'}`) + (mw ? ` · ${WB('w')} ${Math.round(mw * 100)}%` : '') + (mb ? ` · ${WB('b')} ${Math.round(mb * 100)}%` : '');
-      list.append(el('button', { class: 'card lsn ' + cc, on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))));
+      list.append(lessonCard(L));
     }
   } else if (homeTab === 'gioca') {
     const col = el('select', {}, el('option', { value: 'w', text: T('Col Bianco', 'As White') }), el('option', { value: 'b', text: T('Col Nero', 'As Black') }));
