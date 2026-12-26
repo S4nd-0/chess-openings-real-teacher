@@ -212,12 +212,21 @@ function Lesson(id, start = 0) {
   const first = el('button', { text: '⏮', 'aria-label': T('Inizio', 'Start'), on: { click: () => { leave(); ply = 0; draw(); } } });
   const flipB = el('button', { text: '⇅', 'aria-label': T('Gira', 'Flip'), on: { click: () => { flip = !flip; draw(); } } });
   const retB = el('button', { class: 'pri', text: T('↩ Torna alla linea', '↩ Back to the line'), style: 'width:100%;margin-top:10px', on: { click: () => { leave(); draw(); } } });
-  const setChips = () => [...chips.children].forEach((c, k) => c.className = k === li ? 'on' : '');
+  const setChips = () => { [...chips.children].forEach((c, k) => c.className = k === li ? 'on' : ''); setTrain(); };
   L.lines.forEach((ln, i) => chips.append(el('button', { class: i === li ? 'on' : '', text: ln.n, on: { click: () => { leave(); li = i; ply = Math.min(ln.at || 0, ln.moves.length); setChips(); draw(); } } })));
-  const trainW = el('button', { class: 'pri', text: T('Allenati col Bianco', 'Practise as White'), on: { click: () => go(Drill, id, 'w') } });
-  const trainB = el('button', { class: 'pri', text: T('Allenati col Nero', 'Practise as Black'), on: { click: () => go(Drill, id, 'b') } });
+  // si allena la variante scelta; dalla linea principale si allenano a rotazione tutte le linee. Tornando indietro si ritrova la stessa variante
+  const train = side => { stack[stack.length - 1][1] = [id, li]; go(Drill, id, side, li || null); };
+  const trainW = el('button', { class: 'pri', text: T('Allenati col Bianco', 'Practise as White'), on: { click: () => train('w') } });
+  const trainB = el('button', { class: 'pri', text: T('Allenati col Nero', 'Practise as Black'), on: { click: () => train('b') } });
+  const trainNote = el('p', { class: 'mute', style: 'margin-top:8px' });
+  // chi nella linea sbaglia apposta (trappole, errori tipici) non la può allenare: si allena chi punisce
+  function setTrain() {
+    const ok = s => linesFor(L, s).some(x => x.i === li), w = ok('w'), b = ok('b');
+    trainW.disabled = !w; trainB.disabled = !b; trainNote.hidden = w && b;
+    if (w !== b) trainNote.textContent = T(`In questa linea sbaglia il ${WB(w ? 'b' : 'w')}: allenati col ${WB(w ? 'w' : 'b')} per punirlo.`, `In this line ${WB(w ? 'b' : 'w')} goes wrong: practise as ${WB(w ? 'w' : 'b')} to punish it.`);
+  }
   const game = L.game && GAMES.find(g => g.id === L.game);
-  $('#main').append(board.node, el('div', { class: 'nav' }, first, prev, next, flipB), retB, chips, coach.box, el('div', { class: 'row eq', style: 'margin-top:12px' }, trainW, trainB),
+  $('#main').append(board.node, el('div', { class: 'nav' }, first, prev, next, flipB), retB, chips, coach.box, el('div', { class: 'row eq', style: 'margin-top:12px' }, trainW, trainB), trainNote,
     game ? el('button', { class: 'card lsn', style: 'margin-top:12px', on: { click: () => go(Historic, game.id) } }, el('b', { text: T('Partita storica: ', 'Historic game: ') + game.t }), el('small', { text: `${game.p} · ${game.y}` })) : '');
   // aperta dalla ricerca: il bottone della variante scelta resta visibile
   if (li) requestAnimationFrame(() => { const c = chips.children[li]; chips.scrollLeft = c.offsetLeft - chips.offsetLeft - 12; });
@@ -288,7 +297,7 @@ function Lesson(id, start = 0) {
     }
     prev.disabled = ply === 0; next.disabled = ply >= ln.moves.length;
   }
-  draw();
+  setTrain(); draw();
   return () => { tok++; };
 }
 
@@ -391,11 +400,12 @@ function whyTxt(fen, uci, a, neutral) {
 }
 function evTxt(w) { return Math.abs(w) >= 9000 ? (w > 0 ? T('il Bianco dà matto', 'White mates') : T('il Nero dà matto', 'Black mates')) : (w > 0 ? '+' : '') + (w / 100).toFixed(1); }
 
-function Drill(id, side) {
-  const L = byId(id), lines = linesFor(L, side), opp = side === 'w' ? 'b' : 'w', oppN = WB(opp);
+// only = indice della variante scelta nella lezione (null = tutte le linee, prima le meno imparate)
+function Drill(id, side, only = null) {
+  const L = byId(id), lines = linesFor(L, side), opp = side === 'w' ? 'b' : 'w', oppN = WB(opp), focus = only == null ? null : lines.find(x => x.i === only);
   accent(catCls(L));
   title(WB(side) + ' · ' + L.n);
-  let ln, ply, game, mistakes, wrongNow, timer = null, done = false, mine = null;
+  let ln, root, ply, game, mistakes, wrongNow, timer = null, done = false, mine = null;
   // mode: 'line' = linea del libro; 'alt' = muovi tu l'avversario; 'free' = fuori dal libro, giudica il motore
   let mode = 'line', explored = false, snap = null, busy = false, tok = 0, fb = null, fbP = null, hint = [];
   const board = Board(sq => tp.tap(sq)), coach = coachBox(), head = el('p', { class: 'mute' }), after = el('div', { class: 'row eq', style: 'margin-top:12px' });
@@ -407,7 +417,7 @@ function Drill(id, side) {
   const pick = () => { const sorted = lines.map(x => ({ x, s: stat(id, side, x.i) })).sort((a, b) => a.s.s - b.s.s || a.s.n - b.s.n || a.x.i - b.x.i); return sorted[0].x; };
   function startLine(x) {
     tok++; clearTimeout(timer);
-    ln = x || pick(); ply = 0; mistakes = 0; wrongNow = null; done = false; mine = null; game = new Chess(); tp.clear(); after.textContent = '';
+    ln = root = x || pick(); ply = 0; mistakes = 0; wrongNow = null; done = false; mine = null; game = new Chess(); tp.clear(); after.textContent = '';
     mode = 'line'; explored = false; snap = null; busy = false; fb = null; hint = [];
     const m = mastery(L, side);
     head.textContent = `${ln.n} · ${T('padronanza', 'mastery')} ${Math.round((m || 0) * 100)}%`;
@@ -544,12 +554,16 @@ function Drill(id, side) {
     coach.set(mistakes && !explored ? T(`Linea completata con ${mistakes} error${mistakes > 1 ? 'i' : 'e'}`, `Line completed with ${mistakes} mistake${mistakes > 1 ? 's' : ''}`) : T('Linea completata', 'Line completed') + (explored ? '' : T(' senza errori', ' without mistakes')), explored ? T('Fine della linea.', 'End of the line.') : mistakes ? T('La ripeterai presto: le linee sbagliate tornano prima.', 'You will repeat it soon: lines you get wrong come back sooner.') : (s.s >= 2 ? T('Questa linea è imparata.', 'This line is learned.') : T('Ancora una volta senza errori e la consideri imparata.', 'Once more without mistakes and it counts as learned.')), mistakes && !explored ? 'warn' : 'good', T(`Padronanza dell'apertura col ${WB(side)}: `, `Opening mastery as ${WB(side)}: `) + Math.round((m || 0) * 100) + '%' + note);
     after.textContent = '';
     after.style.display = 'block';
-    after.append(el('div', { class: 'row eq' }, el('button', { class: 'pri', text: T('Prossima linea', 'Next line'), on: { click: () => startLine() } }), el('button', { text: T('Ripeti', 'Repeat'), on: { click: () => startLine(lines.includes(ln) ? ln : null) } })));
+    // sulla variante scelta il tasto principale la ripete; root = linea di partenza, anche dopo un'esplorazione
+    const onFocus = focus && root === focus;
+    const nextB = el('button', { class: onFocus ? '' : 'pri', text: onFocus ? T('Altre linee', 'Other lines') : T('Prossima linea', 'Next line'), on: { click: () => startLine() } });
+    const repB = el('button', { class: onFocus ? 'pri' : '', text: onFocus ? T('Ripeti la variante', 'Repeat this line') : T('Ripeti', 'Repeat'), on: { click: () => startLine(root) } });
+    after.append(el('div', { class: 'row eq' }, ...(onFocus ? [repB, nextB] : [nextB, repB])));
     const pg = el('div', { class: 'row eq', style: 'margin-top:8px;width:100%' }, el('button', { text: T('Continua contro Stockfish', 'Continue against Stockfish'), on: { click: () => go(Play, { color: side, moves: game.history() }) } }));
     after.append(pg);
     draw();
   }
-  startLine();
+  startLine(focus);
   return () => { clearTimeout(timer); tok++; };
 }
 

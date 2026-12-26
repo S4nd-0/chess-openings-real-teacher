@@ -1,0 +1,3 @@
+- «Allenati col Bianco/Nero» ora allena la variante scelta, non la linea principale
+- Se nella variante uno dei due colori sbaglia apposta, l'app ti fa allenare chi lo punisce
+- A fine linea: «Ripeti la variante» o «Altre linee»; tornando alla lezione ritrovi la variante che avevi scelto

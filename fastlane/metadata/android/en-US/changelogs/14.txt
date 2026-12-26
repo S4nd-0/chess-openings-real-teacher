@@ -1,0 +1,3 @@
+- "Practise as White/Black" now trains the line you selected, not the main line
+- If one side goes wrong on purpose in that line, the app lets you train the side that punishes it
+- At the end of a line: "Repeat this line" or "Other lines"; going back to the lesson keeps your selected line
