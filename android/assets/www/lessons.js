@@ -1131,7 +1131,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'siciliana', n:'Siciliana (Najdorf, Dragone, Smith-Morra)', cat:'1.e4, altre', g:0,
+{id:'siciliana', n:'Siciliana', cat:'1.e4, altre', g:0,
  intro:"La difesa più combattiva contro 1.e4: il Nero lotta per d4 dal lato e crea posizioni sbilanciate. Col Bianco, contro la Siciliana puoi anche scegliere il Gambetto Smith-Morra.",
  main:[
   ['e4',"Il pedone al centro."],
@@ -2476,7 +2476,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'philidor', n:'Philidor, Légal e Partita dell\'Opera', cat:'1.e4 e5', g:0, game:'opera',
+{id:'philidor', n:'Philidor', cat:'1.e4 e5', g:0, game:'opera',
  intro:"La Philidor è solida ma passiva. Qui impari soprattutto cosa succede al Nero che gioca ...Bg4 senza sviluppare: due trappole storiche che puoi usare anche tu col Bianco.",
  main:[
   ['e4',"Il pedone al centro."],['e5',"Risposta simmetrica."],
@@ -2633,7 +2633,7 @@ window.LESSONS = [
   ]}
  ]},
 
-{id:'gdonna', n:'Gambetto di Donna (rifiutato, accettato, Slava)', cat:'1.d4', g:1, game:'reykjavik',
+{id:'gdonna', n:'Gambetto di Donna e Slava', cat:'1.d4', g:1, game:'reykjavik',
  intro:"Contro 1...d5 il Bianco offre il pedone c4 per allontanare d5 dal centro. Non è un vero sacrificio: se il Nero prende, il Bianco di solito lo recupera.",
  main:[
   ['d4',"Il pedone al centro, protetto dalla donna."],
@@ -4567,8 +4567,8 @@ window.LESSONS = [
    ['Qxh8',"Il Bianco ha vinto una torre."]
   ]}
  ]},
-{id:'lettone', n:"Gambetti Lettone ed Elefante", cat:'1.e4 e5', g:1, game:null,
- intro:"Due gambetti rischiosi del Nero contro 2.Nf3, comuni online. Impara a punirli col Bianco senza cadere nelle complicazioni.",
+{id:'lettone', n:"Gambetto Lettone", cat:'1.e4 e5', g:1, game:null,
+ intro:"Il Nero risponde a 2.Nf3 con 2...f5, come un Gambetto di Re a colori invertiti. Rischioso ma comune online: impara a punirlo col Bianco senza cadere nelle complicazioni.",
  main:[
   ['e4',"Il pedone al centro."],
   ['e5',"Risposta simmetrica."],
@@ -4585,19 +4585,6 @@ window.LESSONS = [
   ['f3',"Il Bianco apre il gioco: il Nero è indietro nello sviluppo."]
  ],
  vars:[
-  {n:"Gambetto dell'Elefante: 2...d5", at:3, moves:[
-   ['d5?!',"Il Gambetto dell'Elefante: il Nero contrattacca subito al centro."],
-   ['exd5',"Il Bianco prende."],
-   ['e4',"Il pedone attacca il cavallo."],
-   ['Qe2',"La donna inchioda il pedone e4 e lo attacca."],
-   ['Nf6',"Il Nero difende e4."],
-   ['d3',"Il Bianco attacca e4 di nuovo."],
-   ['Qxd5',"La donna recupera il pedone d5."],
-   ['Nbd2',"Il cavallo attacca e4 ancora."],
-   ['Nc6',"Sviluppo."],
-   ['dxe4',"Il Bianco prende e4: ha un pedone in più."],
-   ['Qe6',"La donna si sposta dalla colonna d: il Bianco ha un pedone in più ed è meglio."]
-  ]},
   {n:"Errore tipico: 3...fxe4? 4.Qh5+!", at:5, moves:[
    ['fxe4?',"Il Nero prende e4, ma apre la diagonale e8-h5."],
    ['Qh5+',"Scacco!"],
@@ -4660,10 +4647,29 @@ window.LESSONS = [
    ['Qh4',"La donna si ritira."],
    ['Rg8',"La torre si salva."],
    ['Nxf8',"Il Bianco ha due pedoni in più e il re nero è esposto (circa +3)."]
-  ]},
-  {n:"Elefante: 3.exd5 Bd6", at:3, moves:[
-   ['d5?!',"Il Gambetto dell'Elefante: il Nero contrattacca subito al centro."],
-   ['exd5',"Il Bianco prende."],
+  ]}
+ ]},
+
+{id:'elefante', n:"Gambetto Elefante", cat:'1.e4 e5', g:1, game:null,
+ intro:"Il Nero risponde a 2.Nf3 con 2...d5: un pedone per aprire subito il gioco. Rischioso ma pieno di trappole: impara a tenere il pedone col Bianco.",
+ main:[
+  ['e4',"Il pedone al centro."],
+  ['e5',"Risposta simmetrica."],
+  ['Nf3',"Attacca e5."],
+  ['d5?!',"Il Gambetto dell'Elefante: il Nero contrattacca subito al centro."],
+  ['exd5',"Il Bianco prende."],
+  ['e4',"Il pedone attacca il cavallo."],
+  ['Qe2',"La donna inchioda il pedone e4 e lo attacca."],
+  ['Nf6',"Il Nero difende e4."],
+  ['d3',"Il Bianco attacca e4 di nuovo."],
+  ['Qxd5',"La donna recupera il pedone d5."],
+  ['Nbd2',"Il cavallo attacca e4 ancora."],
+  ['Nc6',"Sviluppo."],
+  ['dxe4',"Il Bianco prende e4: ha un pedone in più."],
+  ['Qe6',"La donna si sposta dalla colonna d: il Bianco ha un pedone in più ed è meglio."]
+ ],
+ vars:[
+  {n:"Elefante: 3.exd5 Bd6", at:5, moves:[
    ['Bd6',"Il Nero lascia il pedone per il centro mobile."],
    ['d4',"La risposta più solida."],
    ['e4',"Caccia il cavallo."],
@@ -4673,19 +4679,38 @@ window.LESSONS = [
    ['Nbd7',"Copre."],
    ['Bg5',"Inchioda l'altro cavallo: il Bianco ha un pedone in più e sviluppo."]
   ]},
-  {n:"Elefante: l'errore 3...Qxd5 4.Nc3 Qe6 5.Bb5+ Bd7?", at:3, moves:[
-   ['d5?!',"Il Gambetto dell'Elefante: il Nero contrattacca subito al centro."],
-   ['exd5',"Il Bianco prende."],
+  {n:"Elefante: l'errore 3...Qxd5 4.Nc3 Qe6 5.Bb5+ Bd7?", at:5, moves:[
    ['Qxd5',"Riprende ma espone la donna."],
    ['Nc3',"Guadagna un tempo."],
    ['Qe6',"Vuole lo scacco di scoperta ...e4."],
    ['Bb5+',"Scacco che rovina i piani."],
    ['Bd7?',"Copre nel modo sbagliato. Serve 5...c6."],
    ['O-O',"Il re esce dalla colonna e: Re1 arriva subito (oltre +2)."]
+  ]},
+  {n:"Elefante: 3.Nxe5 Bd6 4.d4", at:4, moves:[
+   ['Nxe5',"L'altra presa: il cavallo prende al centro."],
+   ['Bd6',"Attacca il cavallo."],
+   ['d4',"Lo difende."],
+   ['dxe4',"Il Nero riprende il pedone."],
+   ['Bc4!',"Punta f7: se il Nero prende il cavallo arriva la donna."],
+   ['Bxe5',"Il Nero prende."],
+   ['Qh5!',"Minaccia matto in f7 e attacca l'alfiere e5."],
+   ['Qf6',"Difende tutte e due."],
+   ['dxe5',"Il Bianco riprende il pezzo e sta meglio (circa +1)."]
+  ]},
+  {n:"Trappola: 3...e4 4.Qe2 f5? 5.d3", at:7, moves:[
+   ['f5?',"Difende e4 ma apre il re. Serve 4...Nf6 o 4...Qe7."],
+   ['d3',"Attacca subito il pedone inchiodato."],
+   ['Nf6',"Lo difende."],
+   ['dxe4',"Il Bianco prende."],
+   ['fxe4',"Il Nero riprende."],
+   ['Nc3',"Altra pressione su e4."],
+   ['Be7',"Toglie l'inchiodatura."],
+   ['Nxe4',"Il Bianco ha due pedoni in più (oltre +2)."]
   ]}
  ]},
-{id:'quattrocavalli', n:"Quattro Cavalli, Halloween e Ponziani", cat:'1.e4 e5', g:0, game:null,
- intro:"Aperture classiche dopo 2...Nc6: sviluppo semplice e due idee da conoscere. Nel Gambetto Halloween il Bianco dà un cavallo per il centro: impara come rispondere col Nero.",
+{id:'quattrocavalli', n:"Quattro Cavalli e Gambetto Halloween", cat:'1.e4 e5', g:0, game:null,
+ intro:"Sviluppo semplice di tutti i cavalli, con una sorpresa: nel Gambetto Halloween il Bianco dà un cavallo per il centro. Impara come rispondere col Nero.",
  main:[
   ['e4',"Il pedone al centro."],
   ['e5',"Risposta simmetrica."],
@@ -4731,17 +4756,6 @@ window.LESSONS = [
    ['Nxe4',"Il Nero prende e4 e minaccia c3."],
    ['Qd4',"La donna attacca l'alfiere b4, il cavallo e4 e g7."],
    ['Qe7',"Il Nero difende tutto: posizione pari, e l'attacco bianco è finito."]
-  ]},
-  {n:"Ponziani: 3.c3", at:4, moves:[
-   ['c3',"La Ponziani: il Bianco prepara d4."],
-   ['d5!',"La risposta più forte: il Nero colpisce subito al centro."],
-   ['Qa4',"La donna inchioda il cavallo c6 e aumenta la pressione su e5."],
-   ['f6',"Il Nero difende e5 col pedone."],
-   ['d3',"Il Bianco difende e4."],
-   ['Be6',"Sviluppo."],
-   ['Be2',"Sviluppo."],
-   ['a6',"Toglie b5 ai pezzi bianchi."],
-   ['O-O',"Arrocco: posizione equilibrata."]
   ]},
   {n:"Trappola Halloween: 8...Nxc3? e l'alfiere b4", at:6, moves:[
    ['Nxe5?!',"Il Gambetto Halloween: il Bianco dà un cavallo per il centro."],
@@ -4908,8 +4922,39 @@ window.LESSONS = [
    ['Bxe5',"Pari materiale."],
    ['Bd3',"Il Bianco ha più centro e spazio."]
   ]},
-  {n:"Ponziani: 3...Nf6 4.d4 Nxe4 5.d5 Ne7: la trappola 6...d6??", at:4, moves:[
-   ['c3',"La Ponziani: il Bianco prepara d4."],
+  {n:"Halloween: 5...Ng6 6.e5 Ng8", at:6, moves:[
+   ['Nxe5?!',"Il Gambetto Halloween: il Bianco sacrifica un cavallo per il centro."],
+   ['Nxe5',"Il Nero prende."],
+   ['d4',"Il pedone caccia il cavallo."],
+   ['Ng6',"L'altra ritirata: solida."],
+   ['e5',"Caccia il secondo cavallo."],
+   ['Ng8',"A casa: sembra brutto, ma il Nero ha un pezzo in più."],
+   ['Bc4',"Punta f7."],
+   ['d5!',"Restituisce un pedone per svilupparsi."],
+   ['Bxd5',"Il Bianco prende."],
+   ['N8e7',"Sviluppo: il Nero sta meglio (oltre −1)."]
+  ]}
+ ]},
+
+{id:'ponziani', n:"Ponziani", cat:'1.e4 e5', g:0, game:null,
+ intro:"Il Bianco gioca 3.c3 per costruire il centro con d4. Poco giocata ma insidiosa: il Nero deve reagire subito con 3...d5 o 3...Nf6.",
+ main:[
+  ['e4',"Il pedone al centro."],
+  ['e5',"Risposta simmetrica."],
+  ['Nf3',"Attacca e5."],
+  ['Nc6',"Difende e5."],
+  ['c3',"La Ponziani: il Bianco prepara d4."],
+  ['d5!',"La risposta più forte: il Nero colpisce subito al centro."],
+  ['Qa4',"La donna inchioda il cavallo c6 e aumenta la pressione su e5."],
+  ['f6',"Il Nero difende e5 col pedone."],
+  ['d3',"Il Bianco difende e4."],
+  ['Be6',"Sviluppo."],
+  ['Be2',"Sviluppo."],
+  ['a6',"Toglie b5 ai pezzi bianchi."],
+  ['O-O',"Arrocco: posizione equilibrata."]
+ ],
+ vars:[
+  {n:"Ponziani: 3...Nf6 4.d4 Nxe4 5.d5 Ne7: la trappola 6...d6??", at:5, moves:[
    ['Nf6',"L'altra buona risposta."],
    ['d4',"Centro."],
    ['Nxe4',"Il Nero prende."],
@@ -4923,17 +4968,37 @@ window.LESSONS = [
    ['bxc6',"Il Nero riprende."],
    ['Nxc6!',"Attacca la donna: il Bianco vince (circa +5)."]
   ]},
-  {n:"Halloween: 5...Ng6 6.e5 Ng8", at:6, moves:[
-   ['Nxe5?!',"Il Gambetto Halloween: il Bianco sacrifica un cavallo per il centro."],
-   ['Nxe5',"Il Nero prende."],
-   ['d4',"Il pedone caccia il cavallo."],
-   ['Ng6',"L'altra ritirata: solida."],
-   ['e5',"Caccia il secondo cavallo."],
-   ['Ng8',"A casa: sembra brutto, ma il Nero ha un pezzo in più."],
-   ['Bc4',"Punta f7."],
-   ['d5!',"Restituisce un pedone per svilupparsi."],
-   ['Bxd5',"Il Bianco prende."],
-   ['N8e7',"Sviluppo: il Nero sta meglio (oltre −1)."]
+  {n:"Ponziani: 3...Nf6, la linea giusta con 6...Ng6", at:5, moves:[
+   ['Nf6',"L'altra buona risposta."],
+   ['d4',"Centro."],
+   ['Nxe4',"Il Nero prende."],
+   ['d5',"Caccia il cavallo."],
+   ['Ne7',"Il cavallo si ritira."],
+   ['Nxe5',"Il Bianco riprende il pedone."],
+   ['Ng6!',"Sfida il cavallo e5 e libera l'alfiere f8."],
+   ['Nxg6',"Cambio."],
+   ['hxg6',"La torre h8 ha una colonna aperta."],
+   ['Qe2',"Attacca il cavallo."],
+   ['Qe7',"Lo difende: posizione pari."]
+  ]},
+  {n:"Ponziani: 3...f5, il controgambetto", at:5, moves:[
+   ['f5!?',"Il Nero attacca e4 dal lato."],
+   ['d4',"La risposta migliore: apre il centro."],
+   ['fxe4',"Il Nero prende."],
+   ['Nxe5',"Cavallo forte al centro."],
+   ['Qf6',"Attacca il cavallo e f2."],
+   ['Ng4',"Il cavallo caccia la donna."],
+   ['Qg6',"Difende e4: posizione viva e quasi pari."]
+  ]},
+  {n:"Errore tipico: 4...dxe4 5.Nxe5 Qd5?", at:7, moves:[
+   ['dxe4?!',"Prende e lascia c6 inchiodato. Meglio 4...Bd7 o 4...f6."],
+   ['Nxe5',"Attacca c6 due volte."],
+   ['Qd5?!',"Difende tutto ma la donna è esposta. Serve 5...Nf6."],
+   ['Nxc6',"Cambio."],
+   ['bxc6',"Pedoni doppiati."],
+   ['Bc4!',"Attacca la donna."],
+   ['Qd7',"La donna si ritira."],
+   ['d3',"Apre altre linee: il Bianco è avanti nello sviluppo (circa +1)."]
   ]}
  ]},
 {id:'alekhine', n:"Difesa Alekhine", cat:'1.e4, altre', g:0, game:null,

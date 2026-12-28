@@ -42,7 +42,7 @@ const bookName = nm => nm ? (EN() ? nm[1] : nm[2] || nm[1]) : '';
 const LESSON_OF = [['evans', /^Italian Game: Evans/], ['duecavalli', /^Italian Game: Two Knights/], ['italiana', /^Italian Game/], ['scozzese', /^Scotch/], ['spagnola', /^Ruy Lopez/], ['gre', /^King's Gambit/],
   ['siciliana', /^Sicilian/], ['francese', /^French/], ['carokann', /^Caro-Kann/], ['scandinava', /^Scandinavian/], ['petrov', /^Petrov/], ['philidor', /^Philidor/], ['londra', /London System/], ['gdonna', /^(Queen's Gambit|Slav Defense|Semi-Slav|Tarrasch Defense)/],
   ['indianare', /^King's Indian Defense/], ['budapest', /Budapest/], ['viennese', /^Vienna/], ['danese', /^Danish/], ['pirc', /^Pirc/], ['nimzo', /^Nimzo-Indian/], ['grunfeld', /^(Neo-)?Grünfeld/], ['olandese', /^Dutch/], ['benko', /^Benko/],
-  ['inglese', /^English Opening/], ['englund', /^Englund/], ['lettone', /^(Latvian|Elephant)/], ['quattrocavalli', /^(Four Knights|Three Knights|Ponziani)/], ['alekhine', /^Alekhine/], ['bdg', /^Blackmar-Diemer/]];
+  ['inglese', /^English Opening/], ['englund', /^Englund/], ['lettone', /^Latvian/], ['elefante', /^Elephant/], ['quattrocavalli', /^(Four Knights|Three Knights)/], ['ponziani', /^Ponziani/], ['alekhine', /^Alekhine/], ['bdg', /^Blackmar-Diemer/]];
 const lessonOf = en => (LESSON_OF.find(([, re]) => re.test(en)) || [])[0];
 // linea della lezione che segue la partita più a lungo: { id, li, k: semimosse in comune }
 function lineIn(keys, id) {

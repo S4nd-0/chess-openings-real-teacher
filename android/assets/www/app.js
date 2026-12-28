@@ -18,10 +18,29 @@ const WB = c => c === 'w' ? T('Bianco', 'White') : T('Nero', 'Black');
 const moveNo = (ply, san) => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '...'} ${clean(san)}`;
 
 /* ---------- dati ---------- */
+const isBad = s => /\?$/.test(s) && !/!\?$|\?!$/.test(s);
 const ALL = [
   ...LESSONS.map(l => ({ ...l, lines: [{ n: T('Linea principale', 'Main line'), moves: l.main }, ...l.vars.map(v => ({ n: v.n, moves: l.main.slice(0, v.at).concat(v.moves), at: v.at }))] })),
   ...BASIC.map(b => ({ ...b, basic: true, lines: [{ n: T('Linea principale', 'Main line'), moves: parse(b.m).map(s => [s, '']) }] }))
 ];
+// gruppi (groups.js): ln.g = gruppo della linea, L.groups = [{ n, li: [numeri delle linee] }]; dentro un gruppo prima le varianti, poi trappole ed errori
+const kindOf = ln => /trappola|matto|\btrap\b|\bmate\b/i.test(ln.n) || /#$/.test(ln.moves[ln.moves.length - 1][0]) ? 'tt' : /errore|mistake/i.test(ln.n) || ln.moves.slice(ln.at || 0).some(m => isBad(m[0])) ? 'te' : '';
+const KINDS = ['', 'tt', 'te'], kindTag = k => k ? el('span', { class: 'tag ' + k, text: k === 'tt' ? T('trappola', 'trap') : T('errore', 'mistake') }) : '';
+for (const L of ALL) {
+  const defs = GROUPS[L.id] || [[T('Linee', 'Lines'), 'Lines', '']];
+  L.groups = defs.map(d => ({ n: EN() ? d[1] : d[0], li: [] }));
+  L.lines.forEach((ln, i) => {
+    const mv = ln.moves.map(m => norm(m[0])).join(' ') + ' '; let len = -1;
+    ln.g = 0; ln.k = kindOf(ln);
+    defs.forEach((d, g) => d.slice(2).forEach(p => { if (p.length > len && mv.startsWith(p && p + ' ')) { len = p.length; ln.g = g; } }));
+    L.groups[ln.g].li.push(i);
+  });
+  for (const G of L.groups) G.li.sort((a, b) => KINDS.indexOf(L.lines[a].k) - KINDS.indexOf(L.lines[b].k) || a - b);
+}
+// nel gruppo l'etichetta dice già «trappola» o «errore»: si toglie dal nome
+const shortName = ln => ln.k ? ln.n.replace(/^(Trappola|Errore tipico|Errore da principianti|Trap|Typical mistake|Beginner's mistake): /, '') : ln.n;
+// dentro il gruppo «Avanzata: 3.e5» la linea «Avanzata: 3...c5» si chiama solo «3...c5»
+const groupName = (L, ln) => { const h = L.groups[ln.g].n.split(':')[0] + ': ', n = shortName(ln), x = n.startsWith(h) ? n.slice(h.length) : n; return x[0].toUpperCase() === x[0] || /^[a-h]x?[a-h]?[1-8]/.test(x) ? x : x[0].toUpperCase() + x.slice(1); };
 const byId = id => ALL.find(l => l.id === id);
 // colore della categoria (c0..c3), lo stesso della striscia nella lista
 const CATS = [...new Set(ALL.filter(l => !l.basic).map(l => l.cat))];
@@ -29,20 +48,22 @@ const catCls = L => 'c' + (Math.max(0, CATS.indexOf(L.cat)) % 4);
 // i tasti della schermata prendono il colore dell'apertura scelta
 const accent = c => { document.documentElement.className = c ? 'k' + c.slice(1) : ''; };
 // una linea si allena con un colore solo se quel colore non vi gioca mosse sbagliate (? o ??)
-const isBad = s => /\?$/.test(s) && !/!\?$|\?!$/.test(s);
-const linesFor = (L, side) => L.lines.map((ln, i) => ({ ...ln, i })).filter(ln => !ln.moves.some((m, k) => (k % 2 === 0) === (side === 'w') && isBad(m[0])));
+const linesFor = (L, side, g = null) => L.lines.map((ln, i) => ({ ...ln, i })).filter(ln => (g == null || ln.g === g) && !ln.moves.some((m, k) => (k % 2 === 0) === (side === 'w') && isBad(m[0])));
 
 /* ---------- salvataggio ---------- */
 let DB;
 try { DB = JSON.parse(localStorage.getItem('aperture.v1')) || {}; } catch (e) { DB = {}; }
-DB.prog = DB.prog || {}; DB.set = DB.set || { level: '1200', color: 'w' };
+DB.prog = DB.prog || {};
+// le lezioni divise in due hanno altre linee: i vecchi progressi non corrispondono più
+if (DB.v !== 2) { delete DB.prog.lettone; delete DB.prog.quattrocavalli; DB.v = 2; }
+DB.set = DB.set || { level: '1200', color: 'w' };
 const BOARDS = [['verde', 'Verde', 'Green'], ['legno', 'Legno', 'Wood'], ['blu', 'Blu', 'Blue'], ['viola', 'Viola', 'Purple'], ['corallo', 'Corallo', 'Coral'], ['menta', 'Menta', 'Mint'], ['oceano', 'Oceano', 'Ocean'], ['notte', 'Notte', 'Night']];
 const PIECESETS = [['cburnett', 'Classico', 'Classic'], ['merida', 'Merida', 'Merida'], ['chessnut', 'Chessnut', 'Chessnut'], ['fantasy', 'Fantasy', 'Fantasy'], ['celtic', 'Celtic', 'Celtic'], ['spatial', 'Spatial', 'Spatial'], ['mpchess', 'MPChess', 'MPChess'], ['rhosgfx', 'Pixel', 'Pixel']];
 const applyTheme = () => { document.body.className = `ps-${DB.set.pieces || 'cburnett'} bt-${DB.set.board || 'verde'}`; };
 applyTheme();
 const persist = () => { try { localStorage.setItem('aperture.v1', JSON.stringify(DB)); Backup.touch(); } catch (e) {} };
 const stat = (id, side, i) => (((DB.prog[id] = DB.prog[id] || {})[side] = DB.prog[id][side] || {})[i] = DB.prog[id][side][i] || { s: 0, e: 0, n: 0 });
-const mastery = (L, side) => { const ls = linesFor(L, side); if (!ls.length) return null; return ls.filter(ln => ((DB.prog[L.id] || {})[side] || {})[ln.i]?.s >= 2).length / ls.length; };
+const mastery = (L, side, g = null) => { const ls = linesFor(L, side, g); if (!ls.length) return null; return ls.filter(ln => ((DB.prog[L.id] || {})[side] || {})[ln.i]?.s >= 2).length / ls.length; };
 
 /* ---------- Stockfish ---------- */
 const SF = (() => {
@@ -137,12 +158,14 @@ $('#back').setAttribute('aria-label', T('Indietro', 'Back'));
 $('#gear').onclick = () => go(Settings);
 const title = t => { $('#title').textContent = t; };
 
+const linesTxt = n => T(`${n} line${n > 1 ? 'e' : 'a'}`, `${n} line${n > 1 ? 's' : ''}`);
+const pctTxt = (mw, mb) => (mw ? ` · ${WB('w')} ${Math.round(mw * 100)}%` : '') + (mb ? ` · ${WB('b')} ${Math.round(mb * 100)}%` : '');
 // scheda di una lezione negli elenchi, con la padronanza
 function lessonCard(L) {
   const mw = mastery(L, 'w'), mb = mastery(L, 'b'), pct = Math.round(Math.max(mw || 0, mb || 0) * 100);
   const nm = el('b', { text: L.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
-  const info = (EN() ? `${L.lines.length} line${L.lines.length > 1 ? 's' : ''}` : `${L.lines.length} line${L.lines.length > 1 ? 'e' : 'a'}`) + (mw ? ` · ${WB('w')} ${Math.round(mw * 100)}%` : '') + (mb ? ` · ${WB('b')} ${Math.round(mb * 100)}%` : '');
-  return el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Lesson, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` })));
+  const ng = L.groups.length, info = (ng > 1 ? T(`${ng} varianti · `, `${ng} variations · `) : '') + linesTxt(L.lines.length) + pctTxt(mw, mb);
+  return el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Index, L.id) } }, nm, el('small', { text: info }), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` })));
 }
 // tutte le lezioni che cominciano con questa mossa del Bianco
 const startWith = san => ALL.filter(l => !l.basic && norm(l.lines[0].moves[0][0]) === san);
@@ -178,13 +201,13 @@ function Home() {
       if (!words.length) return;
       const hits = [];
       for (const L of ALL) L.lines.forEach((ln, i) => {
-        const hay = fold(L.n + ' ' + ln.n + ' ' + L.cat) + ' ' + ln.moves.map(m => norm(m[0]).toLowerCase()).join(' ');
+        const hay = fold(L.n + ' ' + ln.n + ' ' + L.groups[ln.g].n + ' ' + L.cat) + ' ' + ln.moves.map(m => norm(m[0]).toLowerCase()).join(' ');
         if (words.every(w => hay.includes(w.replace(/[!?+#]/g, '')))) hits.push([L, ln, i]);
       });
       res.append(el('p', { class: 'mute', text: hits.length ? T(`${hits.length} risultat${hits.length > 1 ? 'i' : 'o'}`, `${hits.length} result${hits.length > 1 ? 's' : ''}`) : T('Nessun risultato', 'No results') }));
       for (const [L, ln, i] of hits.slice(0, 300)) {
-        const nm = el('b', { text: ln.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
-        res.append(el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Lesson, L.id, i) } }, nm, el('small', { text: L.n })));
+        const nm = el('b', { text: shortName(ln) }, kindTag(ln.k));
+        res.append(el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Lesson, L.id, i) } }, nm, el('small', { text: L.n + (L.groups.length > 1 ? ' · ' + L.groups[ln.g].n : '') })));
       }
     }
     search();
@@ -213,6 +236,34 @@ function Home() {
   }
 }
 
+/* ---------- indice di una lezione: linee divise per variante ---------- */
+const openG = {}; // gruppi aperti, per lezione
+const trainRow = (L, g) => {
+  const b = (side, cls) => { const x = el('button', { class: cls, text: side === 'w' ? T('Allena col Bianco', 'Train as White') : T('Allena col Nero', 'Train as Black'), on: { click: () => go(Drill, L.id, side, null, g) } }); x.disabled = !linesFor(L, side, g).length; return x; };
+  return el('div', { class: 'row eq', style: 'margin-top:8px' }, b('w', 'pri'), b('b', 'pri'));
+};
+function Index(id) {
+  const L = byId(id), open = openG[id] = openG[id] || new Set(); title(L.n); accent(catCls(L));
+  if (L.groups.length === 1) open.add(0);
+  const main = $('#main'), learned = i => ['w', 'b'].some(s => ((DB.prog[id] || {})[s] || {})[i]?.s >= 2);
+  main.append(el('p', { class: 'mute', text: L.intro }));
+  L.groups.forEach((G, g) => {
+    if (!G.li.length) return;
+    const mw = mastery(L, 'w', g), mb = mastery(L, 'b', g), one = G.li.length === 1, count = k => G.li.filter(i => L.lines[i].k === k).length, nt = count('tt'), ne = count('te');
+    const info = linesTxt(G.li.length) + (nt ? T(` · ${nt} trappol${nt > 1 ? 'e' : 'a'}`, ` · ${nt} trap${nt > 1 ? 's' : ''}`) : '') + (ne ? T(` · ${ne} error${ne > 1 ? 'i' : 'e'}`, ` · ${ne} mistake${ne > 1 ? 's' : ''}`) : '') + pctTxt(mw, mb);
+    const body = el('div', { class: 'gbody' }), arrow = el('span', { class: 'garr', text: one ? '›' : '▾' });
+    const head = el('button', { class: 'ghead', on: { click: () => { if (one) return go(Lesson, id, G.li[0]); open.has(g) ? open.delete(g) : open.add(g); set(); } } },
+      el('span', {}, el('b', { text: G.n }), el('small', { text: info })), arrow);
+    const card = el('div', { class: 'card grp ' + catCls(L) }, head, mw || mb ? el('div', { class: 'bar' }, el('i', { style: `width:${Math.round(Math.max(mw || 0, mb || 0) * 100)}%` })) : '', body);
+    function set() { const on = !one && open.has(g); body.hidden = !on; card.classList.toggle('open', on); if (!one) head.setAttribute('aria-expanded', on); }
+    if (!one) body.append(...G.li.map(i => el('button', { class: 'gline', on: { click: () => go(Lesson, id, i) } }, el('span', { text: groupName(L, L.lines[i]) }), kindTag(L.lines[i].k), learned(i) ? el('span', { class: 'gok', text: '✓', 'aria-label': T('imparata', 'learned') }) : '')), trainRow(L, g));
+    set(); main.append(card);
+  });
+  if (L.groups.length > 1) main.append(el('p', { class: 'mute', style: 'margin:16px 2px 0', text: T('Tutta la lezione, a rotazione', 'The whole lesson, in rotation') }), trainRow(L, null));
+  const game = L.game && GAMES.find(g => g.id === L.game);
+  if (game) main.append(el('button', { class: 'card lsn', style: 'margin-top:16px', on: { click: () => go(Historic, game.id) } }, el('b', { text: T('Partita storica: ', 'Historic game: ') + game.t }), el('small', { text: `${game.p} · ${game.y}` })));
+}
+
 /* ---------- lezione ---------- */
 function Lesson(id, start = 0) {
   const L = byId(id); title(L.n); accent(catCls(L));
@@ -227,10 +278,17 @@ function Lesson(id, start = 0) {
   const first = el('button', { text: '⏮', 'aria-label': T('Inizio', 'Start'), on: { click: () => { leave(); ply = 0; draw(); } } });
   const flipB = el('button', { text: '⇅', 'aria-label': T('Gira', 'Flip'), on: { click: () => { flip = !flip; draw(); } } });
   const retB = el('button', { class: 'pri', text: T('↩ Torna alla linea', '↩ Back to the line'), style: 'width:100%;margin-top:10px', on: { click: () => { leave(); draw(); } } });
-  const setChips = () => { [...chips.children].forEach((c, k) => c.className = k === li ? 'on' : ''); setTrain(); };
-  L.lines.forEach((ln, i) => chips.append(el('button', { class: i === li ? 'on' : '', text: ln.n, on: { click: () => { leave(); li = i; ply = Math.min(ln.at || 0, ln.moves.length); setChips(); draw(); } } })));
-  // si allena la variante scelta; dalla linea principale si allenano a rotazione tutte le linee. Tornando indietro si ritrova la stessa variante
-  const train = side => { stack[stack.length - 1][1] = [id, li]; go(Drill, id, side, li || null); };
+  const groupB = el('button', { class: 'gsel', on: { click: () => { openG[id] = (openG[id] || new Set()).add(L.lines[li].g); const p = stack[stack.length - 2]; if (p && p[0] === Index && p[1][0] === id) window.appBack(); else { stack[stack.length - 1][1] = [id, li]; go(Index, id); } } } });
+  // le linguette mostrano solo le linee della stessa variante; il tasto sopra apre l'elenco di tutte
+  const setChips = () => {
+    const G = L.groups[L.lines[li].g]; let on = null;
+    groupB.textContent = '☰ ' + G.n; groupB.hidden = L.groups.length < 2; chips.hidden = G.li.length < 2;
+    chips.replaceChildren(...G.li.map(i => { const b = el('button', { class: i === li ? 'on' : '', on: { click: () => { leave(); li = i; ply = Math.min(L.lines[i].at || 0, L.lines[i].moves.length); setChips(); draw(); } } }, groupName(L, L.lines[i]), kindTag(L.lines[i].k)); if (i === li) on = b; return b; }));
+    if (on) requestAnimationFrame(() => { chips.scrollLeft = on.offsetLeft - chips.offsetLeft - 12; });
+    setTrain();
+  };
+  // si allena la linea scelta, poi le altre dello stesso gruppo. Tornando indietro si ritrova la stessa linea
+  const train = side => { stack[stack.length - 1][1] = [id, li]; go(Drill, id, side, li, L.lines[li].g); };
   const trainW = el('button', { class: 'pri', text: T('Allenati col Bianco', 'Practise as White'), on: { click: () => train('w') } });
   const trainB = el('button', { class: 'pri', text: T('Allenati col Nero', 'Practise as Black'), on: { click: () => train('b') } });
   const trainNote = el('p', { class: 'mute', style: 'margin-top:8px' });
@@ -240,11 +298,7 @@ function Lesson(id, start = 0) {
     trainW.disabled = !w; trainB.disabled = !b; trainNote.hidden = w && b;
     if (w !== b) trainNote.textContent = T(`In questa linea sbaglia il ${WB(w ? 'b' : 'w')}: allenati col ${WB(w ? 'w' : 'b')} per punirlo.`, `In this line ${WB(w ? 'b' : 'w')} goes wrong: practise as ${WB(w ? 'w' : 'b')} to punish it.`);
   }
-  const game = L.game && GAMES.find(g => g.id === L.game);
-  $('#main').append(board.node, el('div', { class: 'nav' }, first, prev, next, flipB), retB, chips, coach.box, el('div', { class: 'row eq', style: 'margin-top:12px' }, trainW, trainB), trainNote,
-    game ? el('button', { class: 'card lsn', style: 'margin-top:12px', on: { click: () => go(Historic, game.id) } }, el('b', { text: T('Partita storica: ', 'Historic game: ') + game.t }), el('small', { text: `${game.p} · ${game.y}` })) : '');
-  // aperta dalla ricerca: il bottone della variante scelta resta visibile
-  if (li) requestAnimationFrame(() => { const c = chips.children[li]; chips.scrollLeft = c.offsetLeft - chips.offsetLeft - 12; });
+  $('#main').append(board.node, el('div', { class: 'nav' }, first, prev, next, flipB), retB, groupB, chips, coach.box, el('div', { class: 'row eq', style: 'margin-top:12px' }, trainW, trainB), trainNote);
   function leave() { ex = null; tok++; tp.clear(); }
   function back1() {
     if (ex) { tok++; ex.game.undo(); tp.clear(); if (!ex.game.history().length) ex = null; else coach.set(T('Mossa annullata', 'Move taken back'), T('Muovi un pezzo di nuovo, oppure ▶ per la mossa del motore.', 'Move a piece again, or ▶ for the engine move.'), '', T('Esplorazione fuori dalla linea', 'Exploring outside the line')); draw(); return; }
@@ -312,7 +366,7 @@ function Lesson(id, start = 0) {
     }
     prev.disabled = ply === 0; next.disabled = ply >= ln.moves.length;
   }
-  setTrain(); draw();
+  setChips(); draw();
   return () => { tok++; };
 }
 
@@ -416,8 +470,9 @@ function whyTxt(fen, uci, a, neutral) {
 function evTxt(w) { return Math.abs(w) >= 9000 ? (w > 0 ? T('il Bianco dà matto', 'White mates') : T('il Nero dà matto', 'Black mates')) : (w > 0 ? '+' : '') + (w / 100).toFixed(1); }
 
 // only = indice della variante scelta nella lezione (null = tutte le linee, prima le meno imparate)
-function Drill(id, side, only = null) {
-  const L = byId(id), lines = linesFor(L, side), opp = side === 'w' ? 'b' : 'w', oppN = WB(opp), focus = only == null ? null : lines.find(x => x.i === only);
+// only = linea da cui partire; g = variante da allenare (null = tutta la lezione)
+function Drill(id, side, only = null, g = null) {
+  const L = byId(id), lines = linesFor(L, side, g), opp = side === 'w' ? 'b' : 'w', oppN = WB(opp), focus = only == null ? null : lines.find(x => x.i === only);
   accent(catCls(L));
   title(WB(side) + ' · ' + L.n);
   let ln, root, ply, game, mistakes, wrongNow, timer = null, done = false, mine = null;
@@ -434,8 +489,8 @@ function Drill(id, side, only = null) {
     tok++; clearTimeout(timer);
     ln = root = x || pick(); ply = 0; mistakes = 0; wrongNow = null; done = false; mine = null; game = new Chess(); tp.clear(); after.textContent = '';
     mode = 'line'; explored = false; snap = null; busy = false; fb = null; hint = [];
-    const m = mastery(L, side);
-    head.textContent = `${ln.n} · ${T('padronanza', 'mastery')} ${Math.round((m || 0) * 100)}%`;
+    const m = mastery(L, side, g);
+    head.textContent = `${ln.n} · ${g != null && L.groups.length > 1 ? T('padronanza della variante', 'variation mastery') : T('padronanza', 'mastery')} ${Math.round((m || 0) * 100)}%`;
     coach.set(side === 'w' ? T('Tocca a te', 'Your move') : T('Aspetta la mossa del Bianco', "Wait for White's move"), side === 'w' ? T('Gioca la prima mossa della linea.', 'Play the first move of the line.') : '', '', T(`Con ↶ puoi cambiare una mossa del ${oppN} e vedere qual è la risposta giusta.`, `With ↶ you can change one of ${oppN}'s moves and see the right answer.`));
     draw(); step();
   }
@@ -565,7 +620,7 @@ function Drill(id, side, only = null) {
     let note = '';
     if (!explored) { const s = stat(id, side, ln.i); s.n++; if (mistakes === 0) s.s++; else { s.s = 0; s.e += mistakes; } persist(); }
     else note = T(' (esplorazione: non conta per i progressi)', ' (exploration: does not count towards progress)');
-    const m = mastery(L, side), s = explored ? null : stat(id, side, ln.i);
+    const m = mastery(L, side, g), s = explored ? null : stat(id, side, ln.i);
     coach.set(mistakes && !explored ? T(`Linea completata con ${mistakes} error${mistakes > 1 ? 'i' : 'e'}`, `Line completed with ${mistakes} mistake${mistakes > 1 ? 's' : ''}`) : T('Linea completata', 'Line completed') + (explored ? '' : T(' senza errori', ' without mistakes')), explored ? T('Fine della linea.', 'End of the line.') : mistakes ? T('La ripeterai presto: le linee sbagliate tornano prima.', 'You will repeat it soon: lines you get wrong come back sooner.') : (s.s >= 2 ? T('Questa linea è imparata.', 'This line is learned.') : T('Ancora una volta senza errori e la consideri imparata.', 'Once more without mistakes and it counts as learned.')), mistakes && !explored ? 'warn' : 'good', T(`Padronanza dell'apertura col ${WB(side)}: `, `Opening mastery as ${WB(side)}: `) + Math.round((m || 0) * 100) + '%' + note);
     after.textContent = '';
     after.style.display = 'block';
