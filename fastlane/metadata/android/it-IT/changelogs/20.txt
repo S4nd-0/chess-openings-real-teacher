@@ -1,0 +1,1 @@
+- 267 linee nuove in tutte le 29 lezioni (ora 437): difese, varianti, trappole ed errori tipici, con il perché di ogni mossa e il giudizio di Stockfish

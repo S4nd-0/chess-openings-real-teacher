@@ -1,0 +1,1 @@
+- 267 new lines across all 29 lessons (437 in total): defences, variations, traps and typical mistakes, with the reason behind every move, checked with Stockfish

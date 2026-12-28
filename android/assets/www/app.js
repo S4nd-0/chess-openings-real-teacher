@@ -182,7 +182,7 @@ function Home() {
         if (words.every(w => hay.includes(w.replace(/[!?+#]/g, '')))) hits.push([L, ln, i]);
       });
       res.append(el('p', { class: 'mute', text: hits.length ? T(`${hits.length} risultat${hits.length > 1 ? 'i' : 'o'}`, `${hits.length} result${hits.length > 1 ? 's' : ''}`) : T('Nessun risultato', 'No results') }));
-      for (const [L, ln, i] of hits.slice(0, 80)) {
+      for (const [L, ln, i] of hits.slice(0, 300)) {
         const nm = el('b', { text: ln.n }); if (L.g) nm.append(el('span', { class: 'tag', text: T('gambetto', 'gambit') }));
         res.append(el('button', { class: 'card lsn ' + catCls(L), on: { click: () => go(Lesson, L.id, i) } }, nm, el('small', { text: L.n })));
       }
