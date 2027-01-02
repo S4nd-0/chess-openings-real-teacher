@@ -1,10 +1,13 @@
 package it.sand.scacchi;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.webkit.JavascriptInterface;
@@ -62,6 +65,8 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
         // non rileggere la condivisione se l'app viene riaperta dalle recenti
         if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) receive(getIntent());
+        // backup automatico già attivo da una versione senza notifiche: il permesso si chiede una volta sola
+        if (Backup.frequency(this) > 0 && !Backup.prefs(this).getBoolean("asked", false)) askNotifications();
     }
 
     private static String mime(String p) {
@@ -118,6 +123,13 @@ public class MainActivity extends Activity {
     private static final int FOLDER = 1, EXPORT = 2, IMPORT = 3, MAX_IMPORT = 50 << 20;
     private volatile String imported;
 
+    /** Da Android 13 le notifiche vanno autorizzate; senza permesso il backup funziona lo stesso, ma in silenzio totale. */
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        Backup.prefs(this).edit().putBoolean("asked", true).commit();
+        requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 0);
+    }
+
     /** Avvisa la pagina: window.onBackup(evento). */
     private void tell(String event) {
         runOnUiThread(() -> web.evaluateJavascript("window.onBackup && window.onBackup('" + event + "')", null));
@@ -142,7 +154,10 @@ public class MainActivity extends Activity {
                     .put("next", Backup.next(a)).put("failed", Backup.failed(a)).toString();
             } catch (JSONException e) { return "{}"; }
         }
-        @JavascriptInterface public void setFrequency(int days) { Backup.setFrequency(MainActivity.this, days); }
+        @JavascriptInterface public void setFrequency(int days) {
+            Backup.setFrequency(MainActivity.this, days);
+            if (days > 0) runOnUiThread(MainActivity.this::askNotifications);
+        }
         @JavascriptInterface public void setKeep(int n) {
             Backup.prefs(MainActivity.this).edit().putInt("keep", n).commit();
             if (Backup.frequency(MainActivity.this) > 0) new Thread(() -> Backup.cleanup(MainActivity.this)).start();

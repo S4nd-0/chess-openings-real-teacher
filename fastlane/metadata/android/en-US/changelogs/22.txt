@@ -1,0 +1,1 @@
+Automatic backup: a silent notification tells you whether the backup completed or failed. On Android 13 and later the app asks for the notification permission.

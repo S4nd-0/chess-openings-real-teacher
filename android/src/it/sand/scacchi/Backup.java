@@ -1,5 +1,9 @@
 package it.sand.scacchi;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -28,6 +32,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import org.json.JSONObject;
 
 /**
  * Backup dei dati in un file .json, a mano o automatico, in una cartella scelta dall'utente.
@@ -143,6 +148,30 @@ final class Backup {
         return path.isEmpty() ? id : path;
     }
 
+    /* ---------- notifica ---------- */
+    /** Lingua scelta nell'app (sta nella copia dei dati); se non si legge, quella del telefono. */
+    private static boolean english(Context c) {
+        try {
+            synchronized (LOCK) {
+                String l = new JSONObject(new String(Files.readAllBytes(snapshot(c).toPath()), StandardCharsets.UTF_8)).optString("lang");
+                if (!l.isEmpty()) return l.equals("en");
+            }
+        } catch (Exception ignored) { }
+        return !Locale.getDefault().getLanguage().equals("it");
+    }
+
+    /** Esito del backup automatico, senza suono né vibrazione. L'ultima notifica sostituisce la precedente. */
+    private static void notifyResult(Context c, boolean ok) {
+        boolean en = english(c);
+        NotificationManager m = c.getSystemService(NotificationManager.class);
+        m.createNotificationChannel(new NotificationChannel("backup", en ? "Automatic backup" : "Backup automatico", NotificationManager.IMPORTANCE_LOW));
+        Notification.Builder b = new Notification.Builder(c, "backup").setSmallIcon(R.drawable.ic_backup).setAutoCancel(true)
+            .setContentTitle(ok ? (en ? "Backup completed" : "Backup completato") : (en ? "Backup failed" : "Backup non riuscito"))
+            .setContentIntent(PendingIntent.getActivity(c, 0, c.getPackageManager().getLaunchIntentForPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE));
+        if (!ok) b.setContentText(en ? "Check the backup folder." : "Controlla la cartella del backup.");
+        m.notify(1, b.build());
+    }
+
     /* ---------- programmazione ---------- */
     /** Mezzanotte, fra "days" giorni. */
     static long nextTime(int days) {
@@ -177,17 +206,20 @@ final class Backup {
         enqueue(c, JOB_A, next > 0 ? next : nextTime(frequency(c)));
     }
 
-    /** Lavoro in background: al terzo errore di fila si segnala e si aspetta il giro dopo. */
+    /** Lavoro in background: al terzo errore di fila si avvisa con la notifica e si aspetta il giro dopo. */
     static void runJob(Context c, int id) {
-        if (frequency(c) <= 0 || dropLostFolder(c)) return;
+        if (frequency(c) <= 0) return;
+        if (dropLostFolder(c)) { notifyResult(c, false); return; }
         long when = nextTime(frequency(c));
         try {
             run(c);
             prefs(c).edit().putInt("tries", 0).putBoolean("failed", false).commit();
+            notifyResult(c, true);
         } catch (Exception e) {
             int tries = prefs(c).getInt("tries", 0) + 1;
             prefs(c).edit().putInt("tries", tries % 3).putBoolean("failed", true).commit();
             if (tries < 3) when = Math.min(when, System.currentTimeMillis() + 10 * 60_000L * tries);
+            else notifyResult(c, false);
         }
         if (frequency(c) > 0) enqueue(c, id == JOB_A ? JOB_B : JOB_A, when);
     }

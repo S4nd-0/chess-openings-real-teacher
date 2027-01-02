@@ -1,0 +1,1 @@
+Backup automatico: una notifica silenziosa dice se il backup è stato completato o non è riuscito. Da Android 13 l'app chiede il permesso per le notifiche.
