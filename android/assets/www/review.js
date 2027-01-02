@@ -151,7 +151,7 @@ function openShared() {
     return go(PastePgn, txt, r.err);
   }
   // già salvata: si riapre quella
-  const same = Games.list().find(g => g.moves.join(' ') === r.moves.join(' ') && (g.white || '') === r.white && (g.black || '') === r.black);
+  const same = Games.list().find(g => !g.fix && g.moves.join(' ') === r.moves.join(' ') && (g.white || '') === r.white && (g.black || '') === r.black);
   const g = same || newGame(r); if (!same) Games.put(g);
   go(Review, g.id);
 }
@@ -188,7 +188,7 @@ function reviewTab(body) {
   const list = Games.list();
   if (list.length) body.append(el('p', { class: 'cat', text: T('Le tue partite', 'Your games') }));
   list.forEach((g, i) => {
-    const s = g.sum, info = [s && s.name ? (EN() ? s.name[1] : s.name[2] || s.name[1]) : '', (n => n === 1 ? T('1 mossa', '1 move') : T(`${n} mosse`, `${n} moves`))(Math.ceil(g.moves.length / 2)), g.res || '',
+    const s = g.sum, info = [g.fix ? T(`corretta dalla mossa ${Math.floor(g.fixAt / 2) + 1}`, `corrected from move ${Math.floor(g.fixAt / 2) + 1}`) : '', s && s.name ? (EN() ? s.name[1] : s.name[2] || s.name[1]) : '', (n => n === 1 ? T('1 mossa', '1 move') : T(`${n} mosse`, `${n} moves`))(Math.ceil(g.moves.length / 2)), g.res || '',
       s ? (s.done ? T(`errori: Bianco ${s.w}, Nero ${s.b}`, `mistakes: White ${s.w}, Black ${s.b}`) : T('analisi da finire', 'analysis not finished')) : ''].filter(Boolean).join(' · ');
     const del = el('button', { class: 'del', text: '✕', 'aria-label': T('Elimina', 'Delete'), on: { click: () => { if (del.dataset.ask) { Games.del(g.id); show(); } else { del.dataset.ask = 1; del.textContent = T('Elimina?', 'Delete?'); setTimeout(() => { delete del.dataset.ask; del.textContent = '✕'; }, 3000); } } } });
     body.append(el('div', { class: 'grow' }, el('button', { class: 'card lsn c' + (i % 4), on: { click: () => go(Review, g.id) } }, el('b', { text: gameTitle(g) }), el('small', { text: info })), del));
@@ -197,7 +197,9 @@ function reviewTab(body) {
 
 /* ---------- partita da valutare ---------- */
 function Review(id, at = 0, top = 0) {
-  const G = (id && Games.get(id)) || newGame();
+  let G = (id && Games.get(id)) || newGame();
+  // una partita arrivata da un PGN non si modifica mai: le mosse diverse sono prove e «Correggi da qui» le salva in una copia (fix = id dell'originale)
+  const locked = () => 'white' in G && !G.fix;
   title(G.moves.length ? gameTitle(G) : T('Valuta una partita', 'Review a game'));
   // P[k] = posizione dopo k semimosse: { fen, key, m: mossa giocata, end, e: { b: migliore, s: punteggio di chi muove, pv, q: qualità, d: punteggi per profondità } }
   const mkPos = (fen, m) => {
@@ -223,7 +225,8 @@ function Review(id, at = 0, top = 0) {
   const undoB = btn(T('Annulla mossa', 'Undo move'), undo), rightB = btn(T('Mossa giusta', 'Right move'), () => { peek = !peek; tp.clear(); draw(); work(); });
   const sumB = btn(T('Riepilogo', 'Summary'), () => sum.scrollIntoView({ behavior: 'smooth' }));
   const promoR = el('div', { class: 'row eq', style: 'margin-top:10px' });
-  const brR = el('div', { class: 'row eq', style: 'margin-top:10px' }, btn(T('↩ Torna alla partita', '↩ Back to the game'), restore, { class: 'pri' }), btn(T('Correggi da qui', 'Correct from here'), () => { orig = null; draw(); save(); }));
+  const brR = el('div', { class: 'row eq', style: 'margin-top:10px' }, btn(T('↩ Torna alla partita', '↩ Back to the game'), restore, { class: 'pri' }), btn(T('Correggi da qui', 'Correct from here'), correct));
+  const srcB = btn(T('↩ Partita originale', '↩ Original game'), () => { stack.pop(); go(Review, G.fix, G.fixAt); }, { style: 'width:100%;margin-top:10px' });
   const opn = el('div', { class: 'card opn' }), moves = el('div', { class: 'mvs' }), sum = el('div', { class: 'card' });
   const target = el('select', { 'aria-label': T('Apertura che volevi giocare', 'Opening you wanted to play'), on: { change: () => { G.target = target.value || undefined; draw(); save(); } } }, el('option', { value: '', text: T('Riconosci da sola', 'Recognise automatically') }));
   for (const c of CATS) { const og = el('optgroup', { label: c }); ALL.filter(l => !l.basic && l.cat === c).forEach(l => og.append(el('option', { value: l.id, text: l.n }))); target.append(og); }
@@ -236,7 +239,7 @@ function Review(id, at = 0, top = 0) {
   const root = el('div', { on: { pointerdown: () => { down = true; }, pointerup: up, pointercancel: up } });
   function up() { setTimeout(() => { down = false; if (late && alive) { late = false; draw(true); } }, 60); }
   $('#main').append(root);
-  root.append(board.node, el('div', { class: 'st' }, stL, evL), el('div', { class: 'nav' }, firstB, prevB, nextB, lastB, flipB), promoR, brR, coach.box,
+  root.append(board.node, el('div', { class: 'st' }, stL, evL), el('div', { class: 'nav' }, firstB, prevB, nextB, lastB, flipB), promoR, brR, srcB, coach.box,
     el('div', { class: 'row eq acts' }, undoB, rightB, sumB), moves, opn, sum);
 
   /* mosse */
@@ -252,16 +255,26 @@ function Review(id, at = 0, top = 0) {
       if (P[ply + 1].m.san === m.san) { ply++; draw(); return work(); }
       if (!orig) orig = { P, ply };
       P = P.slice(0, ply + 1);
-    }
+    } else if (locked() && !orig) { orig = { P, ply }; P = P.slice(); }
     push(P, mv); ply++; draw(); save(); work();
   }
   function undo() {
-    if (ply !== P.length - 1 || !ply) return;
+    if (ply !== P.length - 1 || !ply || (locked() && !orig)) return;
     promo = null; peek = false; tp.clear(); P = P.slice(0, -1); ply--;
     if (orig && ply <= orig.ply) return restore();
     draw(); save();
   }
   function restore() { if (!orig) return; P = orig.P; ply = orig.ply; orig = null; peek = false; promo = null; tp.clear(); draw(); work(); }
+  function correct() {
+    const mine = P;
+    if (locked()) {
+      let at = 0; while (at + 1 < mine.length && orig.P[at + 1] && mine[at + 1].m.san === orig.P[at + 1].m.san) at++; // ultima posizione in comune
+      P = orig.P; orig = null; save(); // l'originale resta com'è, con le sue analisi
+      P = mine; G = newGame({ white: G.white, black: G.black, flip, target: G.target, fix: G.id, fixAt: at });
+      if (Backup.A) Backup.A.toast(T("Correzione salvata a parte: la partita originale resta nell'elenco.", 'Correction saved separately: the original game stays in the list.'));
+    }
+    orig = null; draw(); save();
+  }
   function save() {
     if (orig) return;
     if (P.length < 2) { if (Games.get(G.id)) Games.del(G.id); return; }
@@ -365,8 +378,9 @@ function Review(id, at = 0, top = 0) {
     const o = Book.ready ? openingOf(P.slice(0, ply + 1).map(x => x.key)) : null;
     stL.textContent = o ? o.full : ''; evL.textContent = p.mate ? '#' : p.e ? evTxt(p.fen.split(' ')[1] === 'w' ? p.e.s : -p.e.s) : dead ? '' : '…';
     firstB.disabled = prevB.disabled = !ply; nextB.disabled = lastB.disabled = ply >= n;
-    undoB.disabled = !ply || ply < n; rightB.disabled = !best; rightB.textContent = peek ? T('Chiudi', 'Close') : better ? T('Mossa migliore', 'Best move') : T('Mossa giusta', 'Right move'); sumB.disabled = !n;
+    undoB.disabled = !ply || ply < n || (locked() && !orig); rightB.disabled = !best; rightB.textContent = peek ? T('Chiudi', 'Close') : better ? T('Mossa migliore', 'Best move') : T('Mossa giusta', 'Right move'); sumB.disabled = !n;
     brR.hidden = !orig; brR.style.display = orig ? '' : 'none';
+    srcB.style.display = !orig && G.fix && Games.get(G.fix) ? '' : 'none';
     promoR.textContent = ''; promoR.style.display = promo ? '' : 'none';
     if (promo) for (const [t, it, en] of [['q', 'Donna', 'Queen'], ['r', 'Torre', 'Rook'], ['b', 'Alfiere', 'Bishop'], ['n', 'Cavallo', 'Knight']]) promoR.append(btn(T(it, en), () => play({ ...promo, promotion: t })));
     drawCoach(j, note, best, better); drawMoves(); drawOpening(); drawSum();

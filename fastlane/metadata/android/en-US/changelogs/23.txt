@@ -1,0 +1,1 @@
+Review a game: games that came from a PGN (shared or pasted) are never changed any more. “Correct from here” saves the correction as a separate game, with an “Original game” button to go back to the real one.

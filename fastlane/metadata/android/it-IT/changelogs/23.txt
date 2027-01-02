@@ -1,0 +1,1 @@
+Valuta una partita: le partite arrivate da un PGN (condiviso o incollato) non vengono più modificate. «Correggi da qui» salva la correzione come partita a parte, con il tasto «Partita originale» per tornare a quella vera.
